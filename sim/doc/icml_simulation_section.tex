@@ -1,0 +1,103 @@
+% Simulation section for the ICML draft. Paste into main.tex after the
+% "DML without Cross-Fitting" section, or \input{} it. Needs booktabs, amsmath.
+% Numbers come from sim/results/aipw_sim.csv (n = 500-4000, 2026-11-11) and
+% aipw_sim_n8000.csv (n = 8000, 2026-11-12).
+
+\section{Simulation Experiments}
+\label{sec:simulation}
+
+\paragraph{Design.}
+We draw $L\sim N(0,I_4)$, $A\mid L\sim\mathrm{Bern}\{\pi_0(L)\}$ and
+$Y\mid A,L\sim\mathrm{Bern}\{\mu_0(A,L)\}$ with
+\begin{align*}
+\pi_0(L)&=\operatorname{expit}\{-0.2+0.5L_1-0.4L_2+0.3L_1L_3+0.4\sin(\pi L_4/2)\},\\
+\mu_0(a,L)&=\operatorname{expit}\{-0.4+0.8a+0.7L_1-0.5L_2^2+0.6L_3\\
+&\qquad\qquad+0.4aL_4+0.3L_2L_3\}.
+\end{align*}
+The true ATE is $\theta_0=0.154$ and the naive difference in means is $0.221$.
+We compare AIPW with
+(i) the true nuisances (oracle);
+(ii) TabPFN fit and evaluated on all $n$ rows, without cross-fitting;
+(iii) TabPFN with 5-fold cross-fitting; and
+(iv)--(v) a random forest (200 trees, leaves of size one) with and without
+cross-fitting. The forest reproduces its training labels, so it is not stable and
+serves as a negative control. As in Section~\ref{sec:setup}, $\hat\mu$ is a single
+classifier of $Y$ on $(L,A)$ and $\hat\pi$ a classifier of $A$ on $L$; $\hat\pi$ is
+clipped to $[0.01,0.99]$ in every method. TabPFN (v9.2, ensemble size 2) is used with
+default settings. All methods are applied to the same data sets, with
+$n\in\{500,1000,2000,4000,8000\}$ and $200$ replications per $n$. Standard errors are
+$\widehat{\mathrm{sd}}(\hat\varphi)/\sqrt n$, where
+$\hat\varphi_i=\hat\theta-m(O_i;\hat\theta,\hat g_n)$ uses the same nuisances as
+$\hat\theta$.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{AIPW estimates of the ATE, 200 replications per $n$.
+$\sqrt n\times$bias: the 95\% Monte Carlo half-width is about $0.12$--$0.14$
+($0.17$--$0.20$ for the cross-fitted forest); $^\ast$ marks values whose interval excludes zero.
+$\sqrt n\times$SD: Monte Carlo SD of $\hat\theta$ scaled by $\sqrt n$; its own Monte
+Carlo error is about 5\%, and at $n=8000$ it is low by chance for every method,
+the oracle included.
+Without cross-fitting, the nuisances are fit and evaluated on the full sample.}
+\label{tab:sim}
+\begin{tabular}{lccccccccccc}
+\toprule
+& \multicolumn{5}{c}{$\sqrt n\times$bias} &\hspace{1em}& \multicolumn{5}{c}{$\sqrt n\times$SD} \\
+\cmidrule(lr){2-6}\cmidrule(lr){8-12}
+$n$ & 500 & 1000 & 2000 & 4000 & 8000 && 500 & 1000 & 2000 & 4000 & 8000 \\
+\midrule
+Oracle (true nuisances) & $+0.01$ & $-0.12$ & $+0.04$ & $+0.03$ & $-0.03$ && 0.97 & 0.95 & 0.99 & 0.95 & 0.86 \\
+\addlinespace[2pt]
+TabPFN, no cross-fitting & $-0.01$ & $-0.11$ & $+0.04$ & $+0.01$ & $-0.03$ && 0.92 & 0.92 & 0.99 & 0.93 & 0.85 \\
+TabPFN, 5-fold cross-fitting & $+0.02$ & $-0.11$ & $+0.03$ & $+0.01$ & $-0.02$ && 0.94 & 0.93 & 0.99 & 0.94 & 0.86 \\
+\addlinespace[2pt]
+Random forest, no cross-fitting & $-0.52^\ast$ & $-0.61^\ast$ & $-0.37^\ast$ & $-0.31^\ast$ & $-0.28^\ast$ && 0.91 & 0.98 & 1.10 & 1.00 & 0.90 \\
+Random forest, 5-fold cross-fitting & $+0.30^\ast$ & $+0.06$ & $+0.22^\ast$ & $+0.11$ & $+0.12$ && 1.48 & 1.26 & 1.32 & 1.20 & 1.12 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Point estimation without cross-fitting.}
+Table~\ref{tab:sim} supports Theorem~\ref{theorem:dml}. Without cross-fitting, TabPFN
+AIPW has $\sqrt n\times$bias within Monte Carlo error of zero at every $n$, and its
+$\sqrt n\times$SD matches the oracle's, so there is no loss of efficiency. Its
+estimates are close to normal (Shapiro--Wilk $p\ge0.30$). They are also nearly
+identical to the cross-fitted estimates from the same data (correlation
+$0.98$--$0.995$), and they cost 2--4 times less to compute. The forest without
+cross-fitting is biased at every $n$ ($\sqrt n\times$bias from $-0.28$ to $-0.61$),
+and its Wald intervals cover only 50--69\%. To isolate the mechanism,
+we track the own-label term
+$T_n=\sqrt n\,\mathbb P_n[\{Y-\mu_0(A,L)\}\{\hat\mu(A,L)-\mu_0(A,L)\}]$, which
+cross-fitting sets to zero in expectation. For the forest it grows like $\sqrt n$
+($2.6$ to $10.4$). For TabPFN it stays below one and falls to $0.38$ at $n=8000$.
+
+\paragraph{Stability.}
+We check Condition~\ref{condition:stability} directly. We replace one training row by
+an independent draw, refit, and record the largest change in $\hat\mu$ and $\hat\pi$
+over $2000$ query points and the two swapped points ($n=250$ to $4000$, 20 swaps per
+$n$). For TabPFN the log--log slope gives $\hat\alpha=0.60$ (mean) and $0.82$ (median)
+for $\hat\mu$, and $0.48$ and $0.94$ for $\hat\pi$. For the forest,
+$\hat\alpha\le0.06$. The TabPFN changes are heavy-tailed across swaps, and the largest
+change is at the replaced point. These results are consistent with $\alpha>1/2$ for a
+typical swap, which is closer to the moment condition of
+Lemma~\ref{lemma:stab_2_equiv} than to the uniform bound of
+Condition~\ref{condition:stability}.
+
+\paragraph{Variance estimation.}
+Theorem~\ref{theorem:dml} concerns $\hat\theta_n$. It does not by itself make the
+plug-in variance estimator $\mathbb P_n m(O;\hat\theta,\hat g_n)^2$ reliable in finite
+samples. Fit in-sample, TabPFN moves $\hat\mu(A_i,L_i)$ slightly toward $Y_i$ and
+$\hat\pi(L_i)$ toward $A_i$. These shifts enter $\hat\theta$ linearly, with mean zero
+given $(A,L)$, but they enter the variance estimate squared and shrink it. The bias
+vanishes as $n$ grows, but slowly. Relative to the oracle standard error on the same
+data, the in-sample standard error is $0.71$, $0.77$, $0.85$, $0.91$ and $0.96$ at
+$n=500$ to $8000$, a shortfall that decays at about $n^{-0.7}$, close to the
+stability rate $\hat\alpha$ above. Wald coverage rises from 85.5--89\% for
+$n\le2000$ to 92.5\% at $n=4000$ and 96\% at $n=8000$. Computing only the standard
+error from cross-fitted nuisances gives 94--96\% coverage at every $n$. The plug-in
+standard error is therefore adequate for large $n$; for small and moderate $n$ we
+recommend the no-cross-fitting point estimate together with a cross-fitted standard
+error.
+\todo{Add the nonparametric bootstrap results (refitting TabPFN on each resample) when
+the runs finish.}

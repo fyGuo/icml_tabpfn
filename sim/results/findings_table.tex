@@ -1,21 +1,46 @@
 \begin{table*}[t]
 \centering
 \small
-\caption{AIPW estimation of the ATE ($\theta_0=0.1543$) with TabPFN and random-forest nuisance models, with and without 5-fold cross-fitting; 200 Monte Carlo replications per $n$, all methods applied to the same simulated data sets. $\sqrt n\times$bias: entries are mean $\pm$ 95\% Monte Carlo half-width; values whose interval excludes zero are marked $^\ast$. $\sqrt n\times$SD: Monte Carlo standard deviation of $\hat\theta$ scaled by $\sqrt n$ (the oracle row estimates the efficiency bound). $T_n=\sqrt n\,\mathbb P_n[\{Y-\mu_0(A,L)\}\{\hat\mu(A,L)-\mu_0(A,L)\}]$: own-label leakage of the outcome model, the empirical-process term removed by cross-fitting.}
+\caption{AIPW estimation of the ATE ($\theta_0=0.1543$) with TabPFN and random-forest nuisance models, with and without 5-fold cross-fitting; 200 Monte Carlo replications per $n$, all methods applied to the same simulated data sets. (a) Mean $\pm$ 95\% Monte Carlo half-width; $^\ast$: interval excludes zero. (b) Monte Carlo SD of $\hat\theta$ scaled by $\sqrt n$; the oracle row estimates the efficiency bound. (c) Mean influence-function SE, $\widehat{\mathrm{sd}}(\hat\varphi)/\sqrt n$ with the same nuisances as $\hat\theta$, divided by the Monte Carlo SD. (d) Share of replications in which $\hat\theta\pm1.96\,\widehat{\mathrm{SE}}$ covers $\theta_0$; Monte Carlo SE about 1.5 points. The Monte Carlo SD has about 5\% error of its own; at $n=8000$ it is low by chance for every method, the oracle included, which inflates (c) there. (e) $T_n=\sqrt n\,\mathbb P_n[\{Y-\mu_0(A,L)\}\{\hat\mu(A,L)-\mu_0(A,L)\}]$, the empirical-process term removed by cross-fitting; it is zero for the oracle.}
 \label{tab:findings}
-\begin{tabular}{lccccccccccrrrr}
+\begin{tabular}{lccccc}
 \toprule
-& \multicolumn{4}{c}{$\sqrt n\times$bias} && \multicolumn{4}{c}{$\sqrt n\times$SD} && \multicolumn{4}{c}{Leakage $T_n$} \\
-\cmidrule(lr){2-5} \cmidrule(lr){7-10} \cmidrule(lr){12-15}
-Method \hfill $n$: & 500 & 1000 & 2000 & 4000 && 500 & 1000 & 2000 & 4000 && 500 & 1000 & 2000 & 4000 \\
+$n$ & 500 & 1000 & 2000 & 4000 & 8000 \\
 \midrule
-Oracle (true nuisances) & $+0.01\,{\scriptstyle\pm0.13}$ & $-0.12\,{\scriptstyle\pm0.13}$ & $+0.04\,{\scriptstyle\pm0.14}$ & $+0.03\,{\scriptstyle\pm0.13}$ && 0.97 & 0.95 & 0.99 & 0.95 && --- & --- & --- & --- \\
-\addlinespace[2pt]
-\textbf{TabPFN, no cross-fitting} & $-0.01\,{\scriptstyle\pm0.13}$ & $-0.11\,{\scriptstyle\pm0.13}$ & $+0.04\,{\scriptstyle\pm0.14}$ & $+0.01\,{\scriptstyle\pm0.13}$ && 0.92 & 0.92 & 0.99 & 0.93 && $0.87$ & $0.91$ & $0.83$ & $0.59$ \\
-TabPFN, 5-fold cross-fitting & $+0.02\,{\scriptstyle\pm0.13}$ & $-0.11\,{\scriptstyle\pm0.13}$ & $+0.03\,{\scriptstyle\pm0.14}$ & $+0.01\,{\scriptstyle\pm0.13}$ && 0.94 & 0.93 & 0.99 & 0.94 && $0.00$ & $0.00$ & $0.00$ & $0.00$ \\
-\addlinespace[2pt]
-Random forest, no cross-fitting & $-0.52^\ast\,{\scriptstyle\pm0.13}$ & $-0.61^\ast\,{\scriptstyle\pm0.14}$ & $-0.37^\ast\,{\scriptstyle\pm0.15}$ & $-0.31^\ast\,{\scriptstyle\pm0.14}$ && 0.91 & 0.98 & 1.10 & 1.00 && $2.61$ & $3.69$ & $5.21$ & $7.37$ \\
-Random forest, 5-fold cross-fitting & $+0.30^\ast\,{\scriptstyle\pm0.20}$ & $+0.06\,{\scriptstyle\pm0.17}$ & $+0.22^\ast\,{\scriptstyle\pm0.18}$ & $+0.11\,{\scriptstyle\pm0.17}$ && 1.48 & 1.26 & 1.32 & 1.20 && $-0.01$ & $0.00$ & $0.00$ & $-0.01$ \\
+\multicolumn{6}{l}{\emph{(a) $\sqrt n\times$bias}} \\
+\quad Oracle (true nuisances) & $+0.01\,{\scriptstyle\pm0.13}$ & $-0.12\,{\scriptstyle\pm0.13}$ & $+0.04\,{\scriptstyle\pm0.14}$ & $+0.03\,{\scriptstyle\pm0.13}$ & $-0.03\,{\scriptstyle\pm0.12}$ \\
+\quad \textbf{TabPFN, no cross-fitting} & $-0.01\,{\scriptstyle\pm0.13}$ & $-0.11\,{\scriptstyle\pm0.13}$ & $+0.04\,{\scriptstyle\pm0.14}$ & $+0.01\,{\scriptstyle\pm0.13}$ & $-0.03\,{\scriptstyle\pm0.12}$ \\
+\quad TabPFN, 5-fold cross-fitting & $+0.02\,{\scriptstyle\pm0.13}$ & $-0.11\,{\scriptstyle\pm0.13}$ & $+0.03\,{\scriptstyle\pm0.14}$ & $+0.01\,{\scriptstyle\pm0.13}$ & $-0.02\,{\scriptstyle\pm0.12}$ \\
+\quad Random forest, no cross-fitting & $-0.52^\ast\,{\scriptstyle\pm0.13}$ & $-0.61^\ast\,{\scriptstyle\pm0.14}$ & $-0.37^\ast\,{\scriptstyle\pm0.15}$ & $-0.31^\ast\,{\scriptstyle\pm0.14}$ & $-0.28^\ast\,{\scriptstyle\pm0.12}$ \\
+\quad Random forest, 5-fold cross-fitting & $+0.30^\ast\,{\scriptstyle\pm0.20}$ & $+0.06\,{\scriptstyle\pm0.17}$ & $+0.22^\ast\,{\scriptstyle\pm0.18}$ & $+0.11\,{\scriptstyle\pm0.17}$ & $+0.12\,{\scriptstyle\pm0.15}$ \\
+\addlinespace[4pt]
+\multicolumn{6}{l}{\emph{(b) $\sqrt n\times$SD}} \\
+\quad Oracle (true nuisances) & 0.97 & 0.95 & 0.99 & 0.95 & 0.86 \\
+\quad \textbf{TabPFN, no cross-fitting} & 0.92 & 0.92 & 0.99 & 0.93 & 0.85 \\
+\quad TabPFN, 5-fold cross-fitting & 0.94 & 0.93 & 0.99 & 0.94 & 0.86 \\
+\quad Random forest, no cross-fitting & 0.91 & 0.98 & 1.10 & 1.00 & 0.90 \\
+\quad Random forest, 5-fold cross-fitting & 1.48 & 1.26 & 1.32 & 1.20 & 1.12 \\
+\addlinespace[4pt]
+\multicolumn{6}{l}{\emph{(c) SE\,/\,SD}} \\
+\quad Oracle (true nuisances) & 1.00 & 1.00 & 0.95 & 1.01 & 1.11 \\
+\quad \textbf{TabPFN, no cross-fitting} & 0.75 & 0.79 & 0.81 & 0.93 & 1.07 \\
+\quad TabPFN, 5-fold cross-fitting & 1.01 & 1.01 & 0.95 & 1.01 & 1.10 \\
+\quad Random forest, no cross-fitting & 0.42 & 0.42 & 0.40 & 0.45 & 0.52 \\
+\quad Random forest, 5-fold cross-fitting & 0.97 & 1.08 & 0.99 & 1.05 & 1.11 \\
+\addlinespace[4pt]
+\multicolumn{6}{l}{\emph{(d) Coverage of the 95\% Wald CI (\%)}} \\
+\quad Oracle (true nuisances) & 95.0 & 96.0 & 93.5 & 95.0 & 97.0 \\
+\quad \textbf{TabPFN, no cross-fitting} & 89.0 & 85.5 & 88.5 & 92.5 & 96.0 \\
+\quad TabPFN, 5-fold cross-fitting & 95.5 & 95.5 & 93.5 & 95.5 & 97.0 \\
+\quad Random forest, no cross-fitting & 50.5 & 52.5 & 55.5 & 68.0 & 68.5 \\
+\quad Random forest, 5-fold cross-fitting & 94.0 & 96.5 & 94.5 & 96.0 & 97.0 \\
+\addlinespace[4pt]
+\multicolumn{6}{l}{\emph{(e) Own-label leakage $T_n$}} \\
+\quad Oracle (true nuisances) & --- & --- & --- & --- & --- \\
+\quad \textbf{TabPFN, no cross-fitting} & $0.87$ & $0.91$ & $0.83$ & $0.59$ & $0.38$ \\
+\quad TabPFN, 5-fold cross-fitting & $0.00$ & $0.00$ & $0.00$ & $0.00$ & $0.00$ \\
+\quad Random forest, no cross-fitting & $2.61$ & $3.69$ & $5.21$ & $7.37$ & $10.42$ \\
+\quad Random forest, 5-fold cross-fitting & $-0.01$ & $0.00$ & $0.00$ & $-0.01$ & $0.01$ \\
 \bottomrule
 \end{tabular}
 \end{table*}

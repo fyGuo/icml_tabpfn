@@ -28,6 +28,11 @@ with and without 5-fold cross-fitting, and a random forest with and without cros
 The random forest learns its own training labels by heart, so it is the case where
 dropping cross-fitting should fail. We also estimate the stability exponent $\alpha$ of
 Condition~1 directly, by replacing one training observation and refitting.
+Finally we study standard errors: the in-sample influence-function SE, a cross-fitted SE,
+and (in a small pilot) the nonparametric bootstrap. The point estimate without
+cross-fitting matches the oracle at every $n$ from $500$ to $8000$. Its in-sample SE is too
+small, by 29\% at $n=500$ and 4\% at $n=8000$; a cross-fitted SE is accurate at every $n$;
+and the naive bootstrap is invalid, because TabPFN memorises duplicated rows.
 \end{abstract}
 
 \section{Target of the simulation}
@@ -48,12 +53,14 @@ The simulation measures what this claim implies and what it requires:
 \begin{enumerate}[label=(\roman*),nosep]
 \item \textbf{Inference.} The bias of TabPFN AIPW without cross-fitting is
   $o(n^{-1/2})$, so $\sqrt n\times$bias goes to $0$; $\sqrt n\times$SD matches the
-  oracle and cross-fitted versions; and $\hat\theta$ is approximately normal. (Standard
-  errors will come from the bootstrap and are not studied here.)
+  oracle and cross-fitted versions; and $\hat\theta$ is approximately normal.
 \item \textbf{The mechanism.} The ``own-label'' term that cross-fitting would remove is
   small for TabPFN and has no visible effect on $\hat\theta$, but not for a memorising
   learner.
 \item \textbf{The assumption.} Condition~1 holds empirically with $\hat\alpha>1/2$.
+\item \textbf{Standard errors.} Theorem~4.3 is about $\hat\theta$, not about a variance
+  estimator. We check whether the plug-in SE, a cross-fitted SE, and the bootstrap give
+  valid Wald intervals.
 \end{enumerate}
 
 \section{Data-generating process}
@@ -131,15 +138,16 @@ bootstrap resampling. Each training point lands in the bag of about 63\% of tree
 alone in its leaf there, so in-sample predictions are pulled toward the point's own label.
 This is the textbook non-Donsker, non-stable case in which cross-fitting is needed.
 
-\paragraph{Design.} $n\in\{500,1000,2000,4000\}$, with $R=200$ replications per $n$.
+\paragraph{Design.} $n\in\{500,1000,2000,4000,8000\}$, with $R=200$ replications per $n$
+($n=8000$ was added in a second session, on a second machine; the seeds follow the same rule,
+and the second machine reproduced first-session estimates exactly).
 Replication $r$ at sample size $n$ uses seed $20261111+1000n+r$. All five arms are run on
 \emph{the same} data set in each replication, so the comparisons are paired.
 
 \section{Performance measures}
 
-Standard errors will be obtained by the bootstrap in the paper, so this simulation looks at
-the sampling distribution of $\hat\theta$ itself, not at a plug-in variance estimator. For
-each $(n,\text{arm})$, over the $R$ replications:
+We first look at the sampling distribution of $\hat\theta$ itself, then at standard
+errors (Section~\ref{sec:se}). For each $(n,\text{arm})$, over the $R$ replications:
 \begin{itemize}[nosep]
 \item Bias $=R^{-1}\sum_r\hat\theta_r-\theta_0$ with its Monte Carlo SE, and
   $\sqrt n\times$bias. Theorem~4.3 implies $\sqrt n\times$bias$\,\to0$. A first-order
@@ -196,7 +204,8 @@ $\mathcal Q$ gives a lower bound for the supremum over $\mathcal X$.
 \centering\small
 \caption{AIPW estimates of $\theta_0=0.1543$, $R=200$ replications per $n$. Coverage is
 that of $\hat\theta\pm1.96\,\mathrm{SD}_{\mathrm{MC}}$ (Monte Carlo SE $\approx1.5$ points).
-Shapiro: Shapiro--Wilk $p$-value for normality of $\hat\theta$.}
+Shapiro: Shapiro--Wilk $p$-value for normality of $\hat\theta$. At $n=8000$ the Monte Carlo
+SD is low by chance for every method, the oracle included (see Section~\ref{sec:se}).}
 \label{tab:main}
 \resizebox{\textwidth}{!}{\input{../results/summary_table.tex}}
 \end{table}}{\pending{Table pending: Monte Carlo run in progress.}}
@@ -235,9 +244,79 @@ $-1/2$. The legend gives the fitted $\hat\alpha$.}
 
 \input{results_text.tex}
 
+\section{Standard errors}\label{sec:se}
+
+Each arm's influence-function SE is $\widehat{\mathrm{sd}}(\hat\varphi)/\sqrt n$, computed
+with the same nuisances as $\hat\theta$. For TabPFN without cross-fitting this is the
+\emph{in-sample} SE. The \emph{hybrid} uses the no-cross-fitting $\hat\theta$ with the SE
+from the cross-fitted nuisances of the same replication. Since every arm is run on the same
+data set, the SEs can also be compared within each replication (paired), which removes the
+Monte Carlo noise in $\mathrm{SD}_{\mathrm{MC}}$ (about 5\% at $R=200$).
+
+\begin{table}[h]
+\centering\small
+\caption{Upper block: mean SE $/$ $\mathrm{SD}_{\mathrm{MC}}$ and coverage (\%) of
+$\hat\theta\pm1.96\,\widehat{\mathrm{SE}}$ (Monte Carlo SE $\approx1.5$ points). Lower block:
+in-sample SE of TabPFN without cross-fitting divided by the oracle or the cross-fitted SE on
+the same data set, averaged over replications.}
+\label{tab:se}
+\resizebox{\textwidth}{!}{\input{../results/se_table.tex}}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{se.pdf}
+\caption{Left: paired SE ratio against the oracle SE (band: 95\% Monte Carlo interval).
+Right: coverage of Wald intervals with each method's own SE; the gray line marks 95\%.}
+\label{fig:se}
+\end{figure}
+
+\paragraph{The in-sample SE is too small, and converges slowly.}
+For TabPFN without cross-fitting, the in-sample SE is $0.714$, $0.769$, $0.848$, $0.910$ and
+$0.957$ times the oracle SE on the same data at $n=500$ to $8000$
+(Table~\ref{tab:se}, Figure~\ref{fig:se}). It is below the oracle SE in every replication up
+to $n=4000$ and in 99\% at $n=8000$. The shortfall decays at about $n^{-0.7}$ (log--log
+slope $-0.68$), close to the stability rate $\hat\alpha$ of Section~\ref{sec:results}.
+Wald coverage is $85.5$--$89\%$ for $n\le2000$, $92.5\%$ at $n=4000$ and $96\%$ at
+$n=8000$. The mechanism: in-sample, TabPFN moves $\hat\mu(A_i,L_i)$ slightly toward $Y_i$
+and $\hat\pi(L_i)$ toward $A_i$. These shifts enter $\hat\theta$ linearly, with mean zero
+given $(A,L)$, so the estimate is unaffected; but they enter
+$\widehat{\mathrm{sd}}(\hat\varphi)$ squared, and shrink it.
+
+\paragraph{A cross-fitted SE is accurate.}
+The cross-fitted SE is $0.985$--$1.000$ times the oracle SE, and the hybrid interval covers
+in $94.0$--$96.0\%$ of replications at every $n$.
+
+\paragraph{The $n=8000$ batch.}
+At $n=8000$ every SE$/$SD ratio is about $1.1$, the oracle's included ($1.11$), because the
+Monte Carlo SD of these 200 data sets is low by chance (oracle $\sqrt n\times$SD $=0.86$ against
+$0.95$--$0.99$ at the other $n$). The paired ratios are not affected by this.
+
+\paragraph{The naive bootstrap is invalid (pilot).}
+For TabPFN without cross-fitting at $n=4000$ we ran the full nonparametric bootstrap in 2
+replications: $B=200$ resamples of $n$ rows with replacement, refitting both nuisances on
+each resample and computing AIPW on it. Table~\ref{tab:boot} shows the result. About 63\% of
+the rows in a resample are duplicates, and TabPFN fits duplicated rows almost exactly: the
+own-label term on resamples is $T_n^*\approx11.7$, against $0.4$--$1.3$ on the data and
+$7.4$ for the random forest. The bootstrap distribution is therefore shifted down by
+$0.04$--$0.06$ (3--4 Monte Carlo SDs) and is $1.2$--$1.6$ times too wide. The percentile and
+basic intervals miss $\theta_0$ in both replications; the normal interval covers only
+because it is too wide. Two replications cannot estimate coverage, but the mechanism is the
+same in both, so the naive bootstrap should not be used here. Subsampling without
+replacement avoids duplicates and is the natural alternative; it has not been tried.
+
+\begin{table}[h]
+\centering\small
+\caption{Bootstrap pilot, TabPFN without cross-fitting, $n=4000$, $B=200$
+($\theta_0=0.1543$, $\mathrm{SD}_{\mathrm{MC}}=0.0148$). \checkmark: interval covers
+$\theta_0$.}
+\label{tab:boot}
+\input{../results/bootstrap_table.tex}
+\end{table}
+
 \section{Limitations}
 \begin{itemize}[nosep]
-\item One DGP with four continuous confounders, $n\le4000$ and $R=200$. TabPFN's own-label
+\item One DGP with four continuous confounders, $n\le8000$ and $R=200$. TabPFN's own-label
   term $T_n$ is small but non-zero, and its replace-one changes are heavy-tailed. Behaviour
   at smaller $n$, in higher dimensions, or with weaker overlap is not covered here.
 \item TabPFN is one checkpoint (package v9.2.0), with ensemble size 2 and default
@@ -248,24 +327,32 @@ $-1/2$. The legend gives the fitted $\hat\alpha$.}
 \end{itemize}
 
 \section{Reproducing}
-Code is in \texttt{/Users/fuyuguo/ICML\_tabPFN/sim/}, run with the TabPFN virtual
-environment (Python 3.13; \texttt{tabpfn} 9.2.0, \texttt{torch} 2.15.0,
-\texttt{scikit-learn} 1.9.1). The TabPFN licence token is read from a local
-\texttt{.env} file and is not stored in the code.
+Code is in \texttt{sim/} of the repository (Python 3.13; \texttt{tabpfn} 9.2.0,
+\texttt{torch} 2.15.0, \texttt{scikit-learn} 1.9.1; see \texttt{sim/README.md}). The TabPFN
+licence token is read from a local \texttt{.env} file and is not stored in the code.
 \begin{verbatim}
-PY=/Users/fuyuguo/Collab_Sinclair/CausalTransPrediction/tabpfn_venv/bin/python
-cd /Users/fuyuguo/ICML_tabPFN/sim
+cd sim
+uv venv --python 3.13 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+PY=.venv/bin/python
 caffeinate -i $PY aipw_sim.py --n 500 1000 2000 4000 --reps 200 --ens 2 --K 5
+caffeinate -i $PY aipw_sim.py --n 8000 --reps 200 --ens 2 --K 5 \
+    --out results/aipw_sim_n8000.csv
 $PY stability.py --n 250 500 1000 2000 4000 --datasets 4 --swaps 5
+caffeinate -i $PY bootstrap.py --n 4000 --reps 2 --B 200
 $PY summarize.py          # tables + figures into results/
-cd doc && latexmk -pdf simulation.tex
+cd doc && latexmk -pdf simulation.tex     # or: tectonic simulation.tex
 \end{verbatim}
 \begin{itemize}[nosep]
 \item \texttt{aipw\_sim.py}: DGP, learners, AIPW, and the Monte Carlo loop. It appends
   one row per (replication, arm) to \texttt{results/aipw\_sim.csv} and can be resumed.
 \item \texttt{stability.py}: the replace-one experiment, written to \texttt{results/stability.csv}.
-\item \texttt{summarize.py}: \texttt{summary.csv}, \texttt{summary\_table.tex},
-  \texttt{aipw\_sim.pdf} and \texttt{stability.pdf}.
+\item \texttt{bootstrap.py}: the bootstrap pilot, written to \texttt{results/bootstrap.csv}.
+\item \texttt{summarize.py}: reads all \texttt{results/aipw\_sim*.csv}; writes
+  \texttt{summary.csv}, \texttt{summary\_table.tex}, \texttt{se\_summary.csv},
+  \texttt{se\_paired.csv}, \texttt{se\_table.tex}, \texttt{bootstrap\_table.tex} and the
+  figures \texttt{aipw\_sim.pdf}, \texttt{qq\_tabpfn\_full.pdf}, \texttt{se.pdf},
+  \texttt{stability.pdf}.
 \end{itemize}
 
 \end{document}

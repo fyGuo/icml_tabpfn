@@ -32,7 +32,7 @@ from scipy.special import expit
 HERE = Path(__file__).resolve().parent
 # TabPFN licence token: env var TABPFN_TOKEN, else KEY=VALUE lines in sim/.env, else the
 # original location on the first Mac.
-ENV_CANDIDATES = [HERE / ".env",
+ENV_CANDIDATES = [HERE / ".env", HERE.parent / ".env",
                   Path("/Users/fuyuguo/Collab_Sinclair/CausalTransPrediction/logit_tv/tabpfn_exp/.env")]
 CLIP = 0.01          # propensity clipping, applied identically in every arm
 P = 4                # number of confounders

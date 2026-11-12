@@ -1,0 +1,16 @@
+\begin{tabular}{lccccc}
+\toprule
+Method & $n=500$ & $n=1000$ & $n=2000$ & $n=4000$ & $n=8000$ \\
+\midrule
+Oracle (true nuisances) & 1.00 / 95.0 & 1.00 / 96.0 & 0.95 / 93.5 & 1.01 / 95.0 & 1.11 / 97.0 \\
+TabPFN, no cross-fitting & 0.75 / 89.0 & 0.79 / 85.5 & 0.81 / 88.5 & 0.93 / 92.5 & 1.07 / 96.0 \\
+Hybrid: no-CF $\hat\theta$, cross-fitted SE & 1.03 / 95.5 & 1.01 / 95.0 & 0.95 / 94.0 & 1.01 / 95.5 & 1.12 / 96.0 \\
+TabPFN, 5-fold cross-fitting & 1.01 / 95.5 & 1.01 / 95.5 & 0.95 / 93.5 & 1.01 / 95.5 & 1.10 / 97.0 \\
+Random forest, no cross-fitting & 0.42 / 50.5 & 0.42 / 52.5 & 0.40 / 55.5 & 0.45 / 68.0 & 0.52 / 68.5 \\
+Random forest, 5-fold cross-fitting & 0.97 / 94.0 & 1.08 / 96.5 & 0.99 / 94.5 & 1.05 / 96.0 & 1.11 / 97.0 \\
+\midrule
+\multicolumn{6}{l}{\emph{Paired, same data set: mean of $\widehat{\mathrm{SE}}_{\mathrm{in\text{-}sample}}/\widehat{\mathrm{SE}}_{\cdot}$ ($\pm$ 95\% MC half-width)}} \\
+in-sample / oracle SE & $0.714\,{\scriptstyle\pm0.012}$ & $0.769\,{\scriptstyle\pm0.012}$ & $0.848\,{\scriptstyle\pm0.009}$ & $0.910\,{\scriptstyle\pm0.006}$ & $0.957\,{\scriptstyle\pm0.004}$ \\
+in-sample / cross-fitted SE & $0.726\,{\scriptstyle\pm0.012}$ & $0.780\,{\scriptstyle\pm0.011}$ & $0.854\,{\scriptstyle\pm0.009}$ & $0.919\,{\scriptstyle\pm0.006}$ & $0.957\,{\scriptstyle\pm0.003}$ \\
+\bottomrule
+\end{tabular}

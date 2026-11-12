@@ -1,44 +1,48 @@
 \paragraph{TabPFN without cross-fitting behaves like the oracle.}
 Table~\ref{tab:main} and Figure~\ref{fig:main} show that $\sqrt n\times$bias of TabPFN AIPW
 without cross-fitting stays within Monte Carlo error of zero at every $n$
-($-0.12$ to $+0.04$). It follows the oracle estimator almost exactly; at $n=1000$, for
+($-0.11$ to $+0.04$). It follows the oracle estimator almost exactly; at $n=1000$, for
 example, the values are $-0.113$ and $-0.115$, because both estimators see the same data.
-$\sqrt n\times$SD is $0.92$--$0.99$, against $0.95$--$0.99$ for the oracle, so dropping
-cross-fitting costs no efficiency. The estimates look normal: Shapiro--Wilk $p$-values
-are $0.30$--$0.87$, skewness is within $\pm0.21$, and the QQ plots in Figure~\ref{fig:qq}
+$\sqrt n\times$SD is $0.85$--$0.99$, against $0.86$--$0.99$ for the oracle, and within
+$0.05$ of the oracle at every $n$, so dropping cross-fitting costs no efficiency. The estimates look normal: Shapiro--Wilk $p$-values
+are $0.30$--$0.87$, skewness is within $\pm0.23$, and the QQ plots in Figure~\ref{fig:qq}
 lie on the line. Intervals $\hat\theta\pm1.96\,\mathrm{SD}_{\mathrm{MC}}$ cover in
-$94.5$--$95.5\%$ of replications.
+$94.5$--$96\%$ of replications.
 
 \paragraph{Cross-fitting TabPFN changes almost nothing.}
 On the same data sets, the estimates with and without cross-fitting have correlation
-$0.977$, $0.986$, $0.991$ and $0.993$ at $n=500$, $1000$, $2000$ and $4000$. The mean paired
-difference (no cross-fitting minus cross-fitting) is $-0.0013$, $-0.0001$, $+0.0003$ and
-$-0.0001$, at most $3\%$ of an SD. The RMSE ratio is $0.98$--$1.00$. The two estimators are
+$0.977$, $0.986$, $0.991$, $0.993$ and $0.995$ at $n=500$, $1000$, $2000$, $4000$ and $8000$. The
+mean paired difference (no cross-fitting minus cross-fitting) is $-0.0013$, $-0.0001$,
+$+0.0003$, $-0.0001$ and $-0.0001$, at most $3\%$ of an SD. The RMSE ratio is $0.98$--$1.00$. The two estimators are
 practically the same, while the version without splitting needs only one fit of each
 nuisance instead of $K=5$, and runs $2$--$4\times$ faster (e.g.\ $8$\,s vs.\ $19$\,s per
-replication at $n=4000$).
+replication at $n=4000$, $20$\,s vs.\ $41$\,s at $n=8000$).
 
 \paragraph{The random forest shows what goes wrong without stability.}
 Without cross-fitting, the random-forest AIPW estimator is biased downward at every $n$.
-$\sqrt n\times$bias is $-0.52$, $-0.61$, $-0.37$ and $-0.31$, and every 95\% Monte Carlo
-interval excludes zero. The leakage $T_n$ grows like $\sqrt n$ ($2.6\to7.4$): a fully grown
+$\sqrt n\times$bias is $-0.52$, $-0.61$, $-0.37$, $-0.31$ and $-0.28$, and every 95\% Monte
+Carlo interval excludes zero. The leakage $T_n$ grows like $\sqrt n$ ($2.6\to10.4$ from
+$n=500$ to $8000$, a factor of $4.0$ for a $16$-fold increase in $n$): a fully grown
 forest reproduces each training label, so the empirical-process term that Condition~5
 needs to be $o_p(n^{-1/2})$ is of order $n^{-1/2}$ or larger. In-sample nuisance errors do
 not improve with $n$ ($\Pn(\hat\pi-\pi_0)^2\approx0.09$ at every $n$), because $\hat\pi$ is
 pulled toward the observed $A$. The bias is $0.3$--$0.6$ SDs, so coverage of
-$\hat\theta\pm1.96\,\mathrm{SD}_{\mathrm{MC}}$ falls only to $90.5$--$94\%$. The failure is
+$\hat\theta\pm1.96\,\mathrm{SD}_{\mathrm{MC}}$ falls only to $90.5$--$94\%$
+(its own-SE Wald intervals are another matter: $50$--$69\%$, Section~\ref{sec:se}). The failure is
 clearer in $\sqrt n\times$bias than in coverage. Cross-fitting removes the leakage
 ($T_n\approx0$) and the negative bias. A small positive bias remains ($\sqrt n\times$bias
 $+0.06$ to $+0.30$, more than 2 Monte Carlo SEs from zero at $n=500$ and $2000$), which
 fits the forest's slowly converging nuisances, i.e.\ the second-order remainder. Cross-fitted
-forests are also inefficient: $\sqrt n\times$SD is $1.2$--$1.5$, and RMSE is
-$29$--$64\%$ above TabPFN.
+forests are also inefficient: $\sqrt n\times$SD is $1.1$--$1.5$, and RMSE is
+$28$--$64\%$ above TabPFN.
 
 \paragraph{The own-label term for TabPFN is small and shrinking.}
-For TabPFN without cross-fitting, $T_n$ is $0.87$, $0.91$, $0.83$ and $0.59$ across $n$.
+For TabPFN without cross-fitting, $T_n$ is $0.87$, $0.91$, $0.83$, $0.59$ and $0.38$ across
+$n$.
 That is non-zero: TabPFN fits its own labels slightly in-sample. But it is an order of
-magnitude below the random forest, and it decreases between $n=2000$ and $4000$. It also
-has no visible effect on $\hat\theta$, whose bias and SD match the oracle. With the
+magnitude below the random forest, and it decreases from $n=2000$ on. It
+has no visible effect on $\hat\theta$, whose bias and SD match the oracle, but it does
+shrink the in-sample SE (Section~\ref{sec:se}). With the
 cross-fitted nuisances, $T_n\approx0$ as expected.
 
 \input{results_stability.tex}
