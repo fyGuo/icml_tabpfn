@@ -1,0 +1,27 @@
+\paragraph{Condition~1: TabPFN is replace-one stable at a rate close to or above $n^{-1/2}$; the random forest is not stable.}
+Figure~\ref{fig:stab} shows the change in the fitted nuisances when one training row is
+replaced. For TabPFN, the supremum change in $\hat\mu$ falls from $0.14$ at $n=250$ to
+$0.028$ at $n=4000$ (mean over swaps), and the median falls from $0.11$ to $0.009$. The
+fitted rate is $\hat\alpha=0.60$ for the mean and $0.82$ for the median. For $\hat\pi$ the
+median gives $\hat\alpha=0.94$. The mean gives only $\hat\alpha=0.48$, pulled down by a few
+swaps at $n=2000$ where $\hat\pi$ moved by $0.19$--$0.38$ at a single point, while the
+average change over the grid stayed around $10^{-3}$. Replacing one row of a random forest
+changes its prediction by about $0.3$ at every $n$ ($\hat\alpha\le0.06$), since the forest
+reproduces each training label in its own leaf.
+
+Two features of the TabPFN results matter for the theory.
+\begin{itemize}[nosep]
+\item \emph{The largest change sits at the replaced point itself.} For $\hat\mu$, in 90--100\% of swaps the
+supremum is attained at $L_l$ or $\tilde L_l$, not on the grid; the supremum over the grid
+alone decays faster ($\hat\alpha=0.66$ mean, $0.74$ median). This local self-influence is plausibly
+the same effect that makes $T_n$ non-zero in the AIPW runs.
+\item \emph{The change is heavy-tailed across swaps.} At $n=4000$ the largest of the 20
+supremum changes in $\hat\mu$ is about $8$ times the mean. Condition~1 as stated requires a
+bound that holds uniformly over the replaced index $l$, and these data do not establish
+that. The weaker moment form in Lemma~4.1 (an $L_{2r}$ norm of the change, following
+Chen et al.\ (2022)) is better matched to what the mean and median show.
+\end{itemize}
+The empirical rates are therefore consistent with $\alpha>1/2$ for the typical swap, but they
+fall short of the $\alpha=1$ that the paper cites from Nagler (2023) for the supremum. They
+come from only $4\times5$ swaps per $n$ and a finite query set, so they are indicative,
+not a verification.

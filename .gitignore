@@ -1,0 +1,20 @@
+# secrets
+.env
+**/.env
+# environments / caches
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+doc/findings_table_preview.tex
+# keep run logs
+!sim/results/*.log
+# draft paper (anonymous submission; not for a public repo)
+tabpfn_dml_icml_overleaf*.pdf

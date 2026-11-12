@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{booktabs,graphicx,xcolor,hyperref,enumitem,microtype}
+\emergencystretch=2em
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\newcommand{\expit}{\operatorname{expit}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pn}{\mathbb{P}_n}
+\newcommand{\pending}[1]{\textcolor{red!70!black}{[#1]}}
+\newcommand{\IfFileExistsElse}[3]{\IfFileExists{#1}{#2}{#3}}
+\graphicspath{{../results/}}
+
+\title{Simulation: AIPW with TabPFN nuisance models\\ without cross-fitting}
+\author{Simulation notes for \emph{Double Machine Learning without Cross-Fitting Using TabPFN}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We check by Monte Carlo the paper's main claim (Theorems~4.2--4.3): when the nuisance
+models of the AIPW estimator of the average treatment effect (ATE) are fit with TabPFN on
+the \emph{full} sample, i.e.\ with no cross-fitting, the estimator is still
+$\sqrt n$-consistent and asymptotically normal, with no first-order bias and no loss of efficiency.
+We compare five versions of AIPW on the same simulated data sets: oracle nuisances, TabPFN
+with and without 5-fold cross-fitting, and a random forest with and without cross-fitting.
+The random forest learns its own training labels by heart, so it is the case where
+dropping cross-fitting should fail. We also estimate the stability exponent $\alpha$ of
+Condition~1 directly, by replacing one training observation and refitting.
+\end{abstract}
+
+\section{Target of the simulation}
+
+The paper (Section~3) works with $O=(L,A,Y)$, binary $A$ and $Y$, the ATE
+$\theta_0=\E(Y^1)-\E(Y^0)$ and the AIPW moment
+\begin{multline}\label{eq:moment}
+m(O;\theta,g)=\theta-\{\mu(1,L)-\mu(0,L)\}-\frac{A}{\pi(L)}\{Y-\mu(1,L)\}\\
++\frac{1-A}{1-\pi(L)}\{Y-\mu(0,L)\},\qquad g=(\mu,\pi).
+\end{multline}
+Theorem~4.2 says that if the nuisance estimator is replace-one stable at rate
+$n^{-\alpha}$ with $\alpha>1/2$ (Condition~1), the empirical-process term
+$(\Pn-P_0)\{\nu(O;\hat g_n)-\nu(O;g_0)\}$ is $o_p(n^{-1/2})$ even when $\hat g_n$ is fit on
+the full sample $\mathcal D_n$. Combined with nuisance rates (Condition~2), this gives
+Theorem~4.3: $\sqrt n(\hat\theta_n-\theta_0)\rightsquigarrow N(0,\E[m(O;\theta_0,g_0)^2])$.
+
+The simulation measures what this claim implies and what it requires:
+\begin{enumerate}[label=(\roman*),nosep]
+\item \textbf{Inference.} The bias of TabPFN AIPW without cross-fitting is
+  $o(n^{-1/2})$, so $\sqrt n\times$bias goes to $0$; $\sqrt n\times$SD matches the
+  oracle and cross-fitted versions; and $\hat\theta$ is approximately normal. (Standard
+  errors will come from the bootstrap and are not studied here.)
+\item \textbf{The mechanism.} The ``own-label'' term that cross-fitting would remove is
+  small for TabPFN and has no visible effect on $\hat\theta$, but not for a memorising
+  learner.
+\item \textbf{The assumption.} Condition~1 holds empirically with $\hat\alpha>1/2$.
+\end{enumerate}
+
+\section{Data-generating process}
+
+For $i=1,\dots,n$ (independent and identically distributed):
+\begin{align*}
+L&=(L_1,L_2,L_3,L_4)^\top\sim N(\bm 0,I_4),\\
+\pi_0(L)&=\Pr(A=1\mid L)=\expit\!\big(-0.2+0.5L_1-0.4L_2+0.3L_1L_3+0.4\sin(\pi L_4/2)\big),\\
+\mu_0(a,L)&=\Pr(Y=1\mid A=a,L)\\
+&=\expit\!\big(-0.4+0.8a+0.7L_1-0.5L_2^2+0.6L_3+0.4aL_4+0.3L_2L_3\big),\\
+A&\mid L\sim\text{Bernoulli}\{\pi_0(L)\},\qquad Y\mid A,L\sim\text{Bernoulli}\{\mu_0(A,L)\}.
+\end{align*}
+Both nuisances are nonlinear: there is an interaction and a sine term in $\pi_0$, and a
+quadratic term, an interaction and treatment-effect heterogeneity in $\mu_0$. A logistic
+model that is linear in the main terms is therefore misspecified for both, which is the
+reason to use flexible learners. $L_1$, $L_2$ and $L_3$ act on both $A$ and $Y$, so there
+is real confounding.
+
+\paragraph{True ATE.} $\theta_0=\E\{\mu_0(1,L)-\mu_0(0,L)\}=0.1543$, computed from
+$4\times10^6$ Monte Carlo draws of $L$. The Monte Carlo error is about $10^{-4}$, small
+next to every Monte Carlo SD below. The naive difference in means is about $0.221$, so
+confounding bias is $\approx0.067$.
+
+\paragraph{Positivity (Condition~4).} The 0.1\%, 1\%, 50\%, 99\% and 99.9\% quantiles of
+$\pi_0(L)$ are $0.047$, $0.109$, $0.45$, $0.846$ and $0.932$, and $\Pr(A=1)\approx0.46$.
+Estimated propensities are clipped to $[0.01,0.99]$ in every arm, including the oracle.
+Since $\pi_0$ almost never leaves this range, the clipping is essentially inactive at the
+truth. $\Pr(Y=1)\approx0.41$.
+
+\section{Estimators}
+
+In every arm, $\hat\theta$ solves $\Pn m(O;\theta,\hat g)=0$:
+\[
+\hat\theta=\Pn\hat\varphi,\qquad
+\hat\varphi=\hat\mu(1,L)-\hat\mu(0,L)+\frac{A}{\hat\pi(L)}\{Y-\hat\mu(1,L)\}
+-\frac{1-A}{1-\hat\pi(L)}\{Y-\hat\mu(0,L)\},
+\]
+The outcome model
+$\hat\mu(a,L)$ is a single classifier of $Y$ on $(L,A)$, evaluated at $A=1$ and $A=0$. This
+is $\hat\mu_n(X,A,\mathcal D_n)$ in Section~3.2 of the paper. $\hat\pi(L)$ is a classifier
+of $A$ on $L$. The five arms differ only in how $\hat g=(\hat\mu,\hat\pi)$ is obtained:
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Arm & Learner & Sample splitting\\
+\midrule
+Oracle & true $(\mu_0,\pi_0)$ & --- \\
+TabPFN, no cross-fitting & TabPFN classifier & none (fit and predict on $\mathcal D_n$)\\
+TabPFN, cross-fitting & TabPFN classifier & 5-fold cross-fitting\\
+RF, no cross-fitting & random forest & none\\
+RF, cross-fitting & random forest & 5-fold cross-fitting\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Cross-fitting.} The data are split at random into $K=5$ folds. For each fold
+$k$, $\hat\mu$ and $\hat\pi$ are fit on the other four folds and predicted on fold $k$.
+$\hat\theta$ is then the single average of $\hat\varphi$ over all $n$ rows (the ``DML2''
+form).
+
+\paragraph{TabPFN.} \texttt{tabpfn} Python package v9.2.0, \texttt{TabPFNClassifier} with
+default preprocessing, \texttt{n\_estimators=2} (internal ensemble size) and a fixed
+\texttt{random\_state}. It runs on an Apple M4 Pro GPU through PyTorch MPS. TabPFN
+does in-context learning: ``fitting'' stores $\mathcal D_n$ as context, and prediction is a
+forward pass of the pretrained transformer over the context and the query rows, with no
+gradient updates. In an earlier experiment on the transportability DGP, estimates with
+ensemble sizes 2 and 8 agreed to the third decimal on the same data. Refitting on identical
+data gives identical predictions (maximum difference $0$), so all variation is due to the
+data.
+
+\paragraph{Random forest (contrast).} scikit-learn \texttt{RandomForestClassifier} with
+200 trees and default settings: fully grown trees (\texttt{min\_samples\_leaf=1}) and
+bootstrap resampling. Each training point lands in the bag of about 63\% of trees and is
+alone in its leaf there, so in-sample predictions are pulled toward the point's own label.
+This is the textbook non-Donsker, non-stable case in which cross-fitting is needed.
+
+\paragraph{Design.} $n\in\{500,1000,2000,4000\}$, with $R=200$ replications per $n$.
+Replication $r$ at sample size $n$ uses seed $20261111+1000n+r$. All five arms are run on
+\emph{the same} data set in each replication, so the comparisons are paired.
+
+\section{Performance measures}
+
+Standard errors will be obtained by the bootstrap in the paper, so this simulation looks at
+the sampling distribution of $\hat\theta$ itself, not at a plug-in variance estimator. For
+each $(n,\text{arm})$, over the $R$ replications:
+\begin{itemize}[nosep]
+\item Bias $=R^{-1}\sum_r\hat\theta_r-\theta_0$ with its Monte Carlo SE, and
+  $\sqrt n\times$bias. Theorem~4.3 implies $\sqrt n\times$bias$\,\to0$. A first-order
+  empirical-process bias, which cross-fitting would remove, shows up as a $\sqrt n\times$bias
+  that does not shrink, as for the random forest without cross-fitting.
+\item Monte Carlo SD of $\hat\theta$ and $\sqrt n\times$SD. Under Theorem~4.3,
+  $\sqrt n\times$SD settles at $\sigma=\{\E m(O;\theta_0,g_0)^2\}^{1/2}$, the oracle value,
+  so this shows whether skipping cross-fitting costs or gains efficiency. Also RMSE.
+\item \emph{Normality}: coverage of $\hat\theta\pm1.96\,\mathrm{SD}_{\mathrm{MC}}$, where
+  $\mathrm{SD}_{\mathrm{MC}}$ is the Monte Carlo SD of $\hat\theta$, and the Shapiro--Wilk
+  $p$-value. These measure what a Wald interval with a consistent (e.g.\ bootstrap) SE
+  would achieve: about 95\% if $\hat\theta$ is approximately normal and centred at
+  $\theta_0$, and less if it is biased. The Monte Carlo SE of coverage at $R=200$ is
+  $\approx1.5$ points. Normal QQ plots are shown for TabPFN without cross-fitting.
+\item Nuisance error against the truth: $\Pn(\hat\pi-\pi_0)^2$ and
+  $\Pn\{\hat\mu(A,L)-\mu_0(A,L)\}^2$.
+\end{itemize}
+
+\paragraph{Own-label leakage diagnostic.}
+\[
+T_n=\sqrt n\,\Pn\big[\{Y-\mu_0(A,L)\}\{\hat\mu(A,L)-\mu_0(A,L)\}\big].
+\]
+This is the empirical-process piece that cross-fitting removes. If $\hat\mu$ is fit without
+observation $i$, then $\E[\{Y_i-\mu_0\}\{\hat\mu(A_i,L_i)-\mu_0\}]=0$. If $\hat\mu$ is fit
+with observation $i$, replace $O_i$ by an independent copy to get $\mathcal D_n^{-i}$; then
+\[
+\E\big[\{Y_i-\mu_0(A_i,L_i)\}\hat\mu(A_i,L_i;\mathcal D_n)\big]
+=\E\big[\{Y_i-\mu_0(A_i,L_i)\}\{\hat\mu(A_i,L_i;\mathcal D_n)-\hat\mu(A_i,L_i;\mathcal D_n^{-i})\}\big],
+\]
+which is bounded by the replace-one stability of $\hat\mu$. So
+$\E T_n=O(n^{1/2-\alpha})$, which vanishes exactly when $\alpha>1/2$: the threshold in
+Theorem~4.2. $T_n$ therefore tracks the size of the term that the stability condition
+controls, on the scale ($\sqrt n$) at which it would bias $\hat\theta$.
+
+\section{Direct check of Condition~1}
+
+For $n\in\{250,500,1000,2000,4000\}$, 4 data sets per $n$ and 5 replaced rows per data
+set: draw $\mathcal D_n$, replace row $l$ with an independent draw $\tilde O_l$ from the
+DGP to form $\mathcal D_n^{-l}$, refit both nuisance learners, and record
+\[
+\Delta^\mu_n=\sup_{x\in\mathcal Q,\,a\in\{0,1\}}|\hat\mu(x,a;\mathcal D_n)-\hat\mu(x,a;\mathcal D^{-l}_n)|,\qquad
+\Delta^\pi_n=\sup_{x\in\mathcal Q}|\hat\pi(x;\mathcal D_n)-\hat\pi(x;\mathcal D^{-l}_n)|.
+\]
+The query set $\mathcal Q$ is 2,000 fresh draws of $L$ plus the two swapped points
+$L_l$ and $\tilde L_l$. Including them matters: Condition~1 takes a supremum over all $x$,
+and a memorising learner changes most at the point that was replaced. The slope of
+$\log\bar\Delta_n$ on $\log n$ gives $-\hat\alpha$; the paper needs $\alpha>1/2$. A finite
+$\mathcal Q$ gives a lower bound for the supremum over $\mathcal X$.
+
+\section{Results}\label{sec:results}
+
+\IfFileExistsElse{../results/summary_table.tex}{%
+\begin{table}[h]
+\centering\small
+\caption{AIPW estimates of $\theta_0=0.1543$, $R=200$ replications per $n$. Coverage is
+that of $\hat\theta\pm1.96\,\mathrm{SD}_{\mathrm{MC}}$ (Monte Carlo SE $\approx1.5$ points).
+Shapiro: Shapiro--Wilk $p$-value for normality of $\hat\theta$.}
+\label{tab:main}
+\resizebox{\textwidth}{!}{\input{../results/summary_table.tex}}
+\end{table}}{\pending{Table pending: Monte Carlo run in progress.}}
+
+\IfFileExistsElse{../results/aipw_sim.pdf}{%
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{aipw_sim.pdf}
+\caption{Against $n$ (log scale): $\sqrt n\times$bias (bands: 95\% Monte Carlo
+intervals), $\sqrt n\times$ Monte Carlo SD, coverage of $\hat\theta\pm1.96\,\mathrm{SD}_{\mathrm{MC}}$,
+and the own-label leakage $T_n$. Solid lines
+and filled markers: no cross-fitting. Dashed lines and open markers: 5-fold cross-fitting.
+Gray reference lines show the target values.}
+\label{fig:main}
+\end{figure}}{}
+
+\IfFileExistsElse{../results/qq_tabpfn_full.pdf}{%
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{qq_tabpfn_full.pdf}
+\caption{Normal QQ plots of the standardised estimates $\hat\theta$, TabPFN without
+cross-fitting.}
+\label{fig:qq}
+\end{figure}}{}
+
+\IfFileExistsElse{../results/stability.pdf}{%
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{stability.pdf}
+\caption{Replace-one stability (Condition~1): supremum change in $\hat\mu$ (left) and
+$\hat\pi$ (right) when one training row is replaced, on log--log axes. Solid lines: mean over
+20 swaps (4 data sets $\times$ 5 rows); dashed lines: median. The dotted line has slope
+$-1/2$. The legend gives the fitted $\hat\alpha$.}
+\label{fig:stab}
+\end{figure}}{}
+
+\input{results_text.tex}
+
+\section{Limitations}
+\begin{itemize}[nosep]
+\item One DGP with four continuous confounders, $n\le4000$ and $R=200$. TabPFN's own-label
+  term $T_n$ is small but non-zero, and its replace-one changes are heavy-tailed. Behaviour
+  at smaller $n$, in higher dimensions, or with weaker overlap is not covered here.
+\item TabPFN is one checkpoint (package v9.2.0), with ensemble size 2 and default
+  preprocessing. Condition~1 is a property of the whole pipeline, including the data-dependent
+  preprocessing, and was checked only empirically, with a finite query set and few swaps.
+\item Monte Carlo evidence is consistent with Theorem~4.3 under these settings but does not
+  prove it. In particular it does not verify Condition~2 (nuisance rates) for TabPFN.
+\end{itemize}
+
+\section{Reproducing}
+Code is in \texttt{/Users/fuyuguo/ICML\_tabPFN/sim/}, run with the TabPFN virtual
+environment (Python 3.13; \texttt{tabpfn} 9.2.0, \texttt{torch} 2.15.0,
+\texttt{scikit-learn} 1.9.1). The TabPFN licence token is read from a local
+\texttt{.env} file and is not stored in the code.
+\begin{verbatim}
+PY=/Users/fuyuguo/Collab_Sinclair/CausalTransPrediction/tabpfn_venv/bin/python
+cd /Users/fuyuguo/ICML_tabPFN/sim
+caffeinate -i $PY aipw_sim.py --n 500 1000 2000 4000 --reps 200 --ens 2 --K 5
+$PY stability.py --n 250 500 1000 2000 4000 --datasets 4 --swaps 5
+$PY summarize.py          # tables + figures into results/
+cd doc && latexmk -pdf simulation.tex
+\end{verbatim}
+\begin{itemize}[nosep]
+\item \texttt{aipw\_sim.py}: DGP, learners, AIPW, and the Monte Carlo loop. It appends
+  one row per (replication, arm) to \texttt{results/aipw\_sim.csv} and can be resumed.
+\item \texttt{stability.py}: the replace-one experiment, written to \texttt{results/stability.csv}.
+\item \texttt{summarize.py}: \texttt{summary.csv}, \texttt{summary\_table.tex},
+  \texttt{aipw\_sim.pdf} and \texttt{stability.pdf}.
+\end{itemize}
+
+\end{document}

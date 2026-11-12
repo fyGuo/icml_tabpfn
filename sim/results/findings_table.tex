@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{AIPW estimation of the ATE ($\theta_0=0.1543$) with TabPFN and random-forest nuisance models, with and without 5-fold cross-fitting; 200 Monte Carlo replications per $n$, all methods applied to the same simulated data sets. $\sqrt n\times$bias: entries are mean $\pm$ 95\% Monte Carlo half-width; values whose interval excludes zero are marked $^\ast$. $\sqrt n\times$SD: Monte Carlo standard deviation of $\hat\theta$ scaled by $\sqrt n$ (the oracle row estimates the efficiency bound). $T_n=\sqrt n\,\mathbb P_n[\{Y-\mu_0(A,L)\}\{\hat\mu(A,L)-\mu_0(A,L)\}]$: own-label leakage of the outcome model, the empirical-process term removed by cross-fitting.}
+\label{tab:findings}
+\begin{tabular}{lccccccccccrrrr}
+\toprule
+& \multicolumn{4}{c}{$\sqrt n\times$bias} && \multicolumn{4}{c}{$\sqrt n\times$SD} && \multicolumn{4}{c}{Leakage $T_n$} \\
+\cmidrule(lr){2-5} \cmidrule(lr){7-10} \cmidrule(lr){12-15}
+Method \hfill $n$: & 500 & 1000 & 2000 & 4000 && 500 & 1000 & 2000 & 4000 && 500 & 1000 & 2000 & 4000 \\
+\midrule
+Oracle (true nuisances) & $+0.01\,{\scriptstyle\pm0.13}$ & $-0.12\,{\scriptstyle\pm0.13}$ & $+0.04\,{\scriptstyle\pm0.14}$ & $+0.03\,{\scriptstyle\pm0.13}$ && 0.97 & 0.95 & 0.99 & 0.95 && --- & --- & --- & --- \\
+\addlinespace[2pt]
+\textbf{TabPFN, no cross-fitting} & $-0.01\,{\scriptstyle\pm0.13}$ & $-0.11\,{\scriptstyle\pm0.13}$ & $+0.04\,{\scriptstyle\pm0.14}$ & $+0.01\,{\scriptstyle\pm0.13}$ && 0.92 & 0.92 & 0.99 & 0.93 && $0.87$ & $0.91$ & $0.83$ & $0.59$ \\
+TabPFN, 5-fold cross-fitting & $+0.02\,{\scriptstyle\pm0.13}$ & $-0.11\,{\scriptstyle\pm0.13}$ & $+0.03\,{\scriptstyle\pm0.14}$ & $+0.01\,{\scriptstyle\pm0.13}$ && 0.94 & 0.93 & 0.99 & 0.94 && $0.00$ & $0.00$ & $0.00$ & $0.00$ \\
+\addlinespace[2pt]
+Random forest, no cross-fitting & $-0.52^\ast\,{\scriptstyle\pm0.13}$ & $-0.61^\ast\,{\scriptstyle\pm0.14}$ & $-0.37^\ast\,{\scriptstyle\pm0.15}$ & $-0.31^\ast\,{\scriptstyle\pm0.14}$ && 0.91 & 0.98 & 1.10 & 1.00 && $2.61$ & $3.69$ & $5.21$ & $7.37$ \\
+Random forest, 5-fold cross-fitting & $+0.30^\ast\,{\scriptstyle\pm0.20}$ & $+0.06\,{\scriptstyle\pm0.17}$ & $+0.22^\ast\,{\scriptstyle\pm0.18}$ & $+0.11\,{\scriptstyle\pm0.17}$ && 1.48 & 1.26 & 1.32 & 1.20 && $-0.01$ & $0.00$ & $0.00$ & $-0.01$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
