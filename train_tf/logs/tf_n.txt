@@ -1,0 +1,10 @@
+n=500 f0 #1: transformer done
+n=500 f0 #2: transformer done
+n=500 f0 #3: transformer done
+n=500 f0 #4: transformer done
+n=500 f0 #5: transformer done
+n=10000 f0 #1: transformer done
+n=10000 f0 #2: transformer done
+n=10000 f0 #3: transformer done
+n=10000 f0 #4: transformer done
+n=10000 f0 #5: transformer done

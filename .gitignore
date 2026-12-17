@@ -18,3 +18,9 @@ doc/findings_table_preview.tex
 !sim/results/*.log
 # draft paper (anonymous submission; not for a public repo)
 tabpfn_dml_icml_overleaf*.pdf
+# generated datasets (reproducible from seeds in train_tf/make_data.py)
+train_tf/data/
+# model checkpoints (large; kept locally) and per-chunk generation / figure-watcher logs
+train_tf/runs/**/*.pt
+train_tf/logs/make_chunk*.txt
+train_tf/logs/plot_watch*.txt

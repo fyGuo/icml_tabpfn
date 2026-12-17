@@ -1,0 +1,19 @@
+{
+ "name": "pilot_K10_v0",
+ "chunks": [
+  1
+ ],
+ "epochs": 10,
+ "batch": 16,
+ "lr": 0.0003,
+ "warmup": 500,
+ "eval_every": 250,
+ "eval_sub": 500,
+ "max_steps": 0,
+ "init": "",
+ "device": "mps",
+ "seed": 0,
+ "K": 10,
+ "qkv_std": 0.3,
+ "v_std": 0.0
+}

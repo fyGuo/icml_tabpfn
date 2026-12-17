@@ -1,0 +1,169 @@
+T=1200000 tasks in 60 chunks, n=2500, 64 queries/task, 75000 steps/epoch, 75000 steps in all
+step 20: 0.71 s/step -> 882 min/epoch, 14.7 h for the remaining 75000 steps (+ evaluation)
+step 100: 0.71 s/step -> 886 min/epoch, 14.8 h for the remaining 75000 steps (+ evaluation)
+step 500 (epoch 1): val-sub KL 0.0861, dens L2 0.1694, mean MSE 0.00488
+step 1000 (epoch 1): val-sub KL 0.0897, dens L2 0.1753, mean MSE 0.00569
+step 1500 (epoch 1): val-sub KL 0.0835, dens L2 0.1636, mean MSE 0.00503
+step 2000 (epoch 1): val-sub KL 0.0814, dens L2 0.1597, mean MSE 0.00447
+step 2500 (epoch 1): val-sub KL 0.0820, dens L2 0.1590, mean MSE 0.00436
+step 3000 (epoch 1): val-sub KL 0.0847, dens L2 0.1655, mean MSE 0.00446
+step 3500 (epoch 1): val-sub KL 0.0738, dens L2 0.1437, mean MSE 0.00367
+step 4000 (epoch 1): val-sub KL 0.0765, dens L2 0.1469, mean MSE 0.00397
+step 4500 (epoch 1): val-sub KL 0.0709, dens L2 0.1383, mean MSE 0.00362
+step 5000 (epoch 1): val-sub KL 0.0695, dens L2 0.1348, mean MSE 0.00339
+checkpoint step005000 (step 5000) at 1.00 h: full-val KL 0.0693 (best)
+step 5500 (epoch 1): val-sub KL 0.0694, dens L2 0.1374, mean MSE 0.00348
+step 6000 (epoch 1): val-sub KL 0.0699, dens L2 0.1374, mean MSE 0.00315
+step 6500 (epoch 1): val-sub KL 0.0652, dens L2 0.1269, mean MSE 0.00321
+step 7000 (epoch 1): val-sub KL 0.0684, dens L2 0.1356, mean MSE 0.00307
+step 7500 (epoch 1): val-sub KL 0.0628, dens L2 0.1227, mean MSE 0.00294
+step 8000 (epoch 1): val-sub KL 0.0612, dens L2 0.1207, mean MSE 0.00251
+step 8500 (epoch 1): val-sub KL 0.0583, dens L2 0.1132, mean MSE 0.00261
+step 9000 (epoch 1): val-sub KL 0.0592, dens L2 0.1164, mean MSE 0.00246
+step 9500 (epoch 1): val-sub KL 0.0588, dens L2 0.1141, mean MSE 0.00246
+step 10000 (epoch 1): val-sub KL 0.0555, dens L2 0.1101, mean MSE 0.00229
+checkpoint step010000 (step 10000) at 2.00 h: full-val KL 0.0562 (best)
+step 10500 (epoch 1): val-sub KL 0.0557, dens L2 0.1105, mean MSE 0.00229
+step 11000 (epoch 1): val-sub KL 0.0574, dens L2 0.1127, mean MSE 0.00232
+step 11500 (epoch 1): val-sub KL 0.0547, dens L2 0.1088, mean MSE 0.00230
+step 12000 (epoch 1): val-sub KL 0.0565, dens L2 0.1125, mean MSE 0.00247
+step 12500 (epoch 1): val-sub KL 0.0518, dens L2 0.1020, mean MSE 0.00207
+step 13000 (epoch 1): val-sub KL 0.0540, dens L2 0.1072, mean MSE 0.00234
+step 13500 (epoch 1): val-sub KL 0.0510, dens L2 0.0999, mean MSE 0.00201
+step 14000 (epoch 1): val-sub KL 0.0517, dens L2 0.1018, mean MSE 0.00202
+step 14500 (epoch 1): val-sub KL 0.0522, dens L2 0.1025, mean MSE 0.00199
+step 15000 (epoch 1): val-sub KL 0.0529, dens L2 0.1055, mean MSE 0.00225
+checkpoint step015000 (step 15000) at 3.00 h: full-val KL 0.0537 (best)
+step 15500 (epoch 1): val-sub KL 0.0506, dens L2 0.0997, mean MSE 0.00184
+step 16000 (epoch 1): val-sub KL 0.0509, dens L2 0.0996, mean MSE 0.00204
+step 16500 (epoch 1): val-sub KL 0.0510, dens L2 0.1011, mean MSE 0.00200
+step 17000 (epoch 1): val-sub KL 0.0491, dens L2 0.0962, mean MSE 0.00191
+step 17500 (epoch 1): val-sub KL 0.0495, dens L2 0.0991, mean MSE 0.00189
+step 18000 (epoch 1): val-sub KL 0.0496, dens L2 0.0982, mean MSE 0.00200
+step 18500 (epoch 1): val-sub KL 0.0468, dens L2 0.0923, mean MSE 0.00181
+step 19000 (epoch 1): val-sub KL 0.0476, dens L2 0.0949, mean MSE 0.00181
+step 19500 (epoch 1): val-sub KL 0.0471, dens L2 0.0929, mean MSE 0.00178
+step 20000 (epoch 1): val-sub KL 0.0453, dens L2 0.0895, mean MSE 0.00181
+checkpoint step020000 (step 20000) at 4.00 h: full-val KL 0.0462 (best)
+step 20500 (epoch 1): val-sub KL 0.0474, dens L2 0.0934, mean MSE 0.00182
+step 21000 (epoch 1): val-sub KL 0.0501, dens L2 0.0994, mean MSE 0.00192
+step 21500 (epoch 1): val-sub KL 0.0471, dens L2 0.0942, mean MSE 0.00185
+step 22000 (epoch 1): val-sub KL 0.0467, dens L2 0.0934, mean MSE 0.00175
+step 22500 (epoch 1): val-sub KL 0.0450, dens L2 0.0886, mean MSE 0.00168
+step 23000 (epoch 1): val-sub KL 0.0473, dens L2 0.0947, mean MSE 0.00176
+step 23500 (epoch 1): val-sub KL 0.0447, dens L2 0.0897, mean MSE 0.00164
+step 24000 (epoch 1): val-sub KL 0.0453, dens L2 0.0902, mean MSE 0.00185
+step 24500 (epoch 1): val-sub KL 0.0428, dens L2 0.0853, mean MSE 0.00148
+step 25000 (epoch 1): val-sub KL 0.0460, dens L2 0.0929, mean MSE 0.00204
+checkpoint step025000 (step 25000) at 5.00 h: full-val KL 0.0459 (best)
+step 25500 (epoch 1): val-sub KL 0.0441, dens L2 0.0874, mean MSE 0.00181
+step 26000 (epoch 1): val-sub KL 0.0443, dens L2 0.0888, mean MSE 0.00176
+step 26500 (epoch 1): val-sub KL 0.0432, dens L2 0.0866, mean MSE 0.00159
+step 27000 (epoch 1): val-sub KL 0.0428, dens L2 0.0857, mean MSE 0.00161
+step 27500 (epoch 1): val-sub KL 0.0421, dens L2 0.0834, mean MSE 0.00153
+step 28000 (epoch 1): val-sub KL 0.0430, dens L2 0.0859, mean MSE 0.00155
+step 28500 (epoch 1): val-sub KL 0.0428, dens L2 0.0852, mean MSE 0.00168
+step 29000 (epoch 1): val-sub KL 0.0407, dens L2 0.0805, mean MSE 0.00145
+step 29500 (epoch 1): val-sub KL 0.0424, dens L2 0.0844, mean MSE 0.00166
+step 30000 (epoch 1): val-sub KL 0.0441, dens L2 0.0884, mean MSE 0.00157
+checkpoint step030000 (step 30000) at 6.00 h: full-val KL 0.0442 (best)
+step 30500 (epoch 1): val-sub KL 0.0418, dens L2 0.0830, mean MSE 0.00156
+step 31000 (epoch 1): val-sub KL 0.0413, dens L2 0.0828, mean MSE 0.00155
+step 31500 (epoch 1): val-sub KL 0.0417, dens L2 0.0835, mean MSE 0.00162
+step 32000 (epoch 1): val-sub KL 0.0417, dens L2 0.0821, mean MSE 0.00151
+step 32500 (epoch 1): val-sub KL 0.0425, dens L2 0.0845, mean MSE 0.00149
+step 33000 (epoch 1): val-sub KL 0.0420, dens L2 0.0837, mean MSE 0.00149
+step 33500 (epoch 1): val-sub KL 0.0407, dens L2 0.0806, mean MSE 0.00147
+step 34000 (epoch 1): val-sub KL 0.0408, dens L2 0.0808, mean MSE 0.00146
+step 34500 (epoch 1): val-sub KL 0.0405, dens L2 0.0815, mean MSE 0.00140
+step 35000 (epoch 1): val-sub KL 0.0405, dens L2 0.0809, mean MSE 0.00151
+checkpoint step035000 (step 35000) at 7.00 h: full-val KL 0.0412 (best)
+step 35500 (epoch 1): val-sub KL 0.0397, dens L2 0.0797, mean MSE 0.00138
+step 36000 (epoch 1): val-sub KL 0.0414, dens L2 0.0828, mean MSE 0.00165
+step 36500 (epoch 1): val-sub KL 0.0402, dens L2 0.0798, mean MSE 0.00141
+step 37000 (epoch 1): val-sub KL 0.0392, dens L2 0.0782, mean MSE 0.00145
+step 37500 (epoch 1): val-sub KL 0.0394, dens L2 0.0783, mean MSE 0.00143
+step 38000 (epoch 1): val-sub KL 0.0412, dens L2 0.0818, mean MSE 0.00141
+step 38500 (epoch 1): val-sub KL 0.0391, dens L2 0.0774, mean MSE 0.00133
+step 39000 (epoch 1): val-sub KL 0.0399, dens L2 0.0797, mean MSE 0.00152
+step 39500 (epoch 1): val-sub KL 0.0400, dens L2 0.0802, mean MSE 0.00144
+step 40000 (epoch 1): val-sub KL 0.0389, dens L2 0.0783, mean MSE 0.00144
+checkpoint step040000 (step 40000) at 8.00 h: full-val KL 0.0395 (best)
+step 40500 (epoch 1): val-sub KL 0.0387, dens L2 0.0777, mean MSE 0.00145
+step 41000 (epoch 1): val-sub KL 0.0396, dens L2 0.0791, mean MSE 0.00145
+step 41500 (epoch 1): val-sub KL 0.0396, dens L2 0.0790, mean MSE 0.00146
+step 42000 (epoch 1): val-sub KL 0.0376, dens L2 0.0758, mean MSE 0.00133
+step 42500 (epoch 1): val-sub KL 0.0379, dens L2 0.0755, mean MSE 0.00142
+step 43000 (epoch 1): val-sub KL 0.0398, dens L2 0.0791, mean MSE 0.00150
+step 43500 (epoch 1): val-sub KL 0.0382, dens L2 0.0757, mean MSE 0.00136
+step 44000 (epoch 1): val-sub KL 0.0379, dens L2 0.0767, mean MSE 0.00129
+step 44500 (epoch 1): val-sub KL 0.0380, dens L2 0.0757, mean MSE 0.00134
+step 45000 (epoch 1): val-sub KL 0.0380, dens L2 0.0761, mean MSE 0.00136
+checkpoint step045000 (step 45000) at 9.00 h: full-val KL 0.0383 (best)
+step 45500 (epoch 1): val-sub KL 0.0382, dens L2 0.0756, mean MSE 0.00133
+step 46000 (epoch 1): val-sub KL 0.0385, dens L2 0.0769, mean MSE 0.00140
+step 46500 (epoch 1): val-sub KL 0.0381, dens L2 0.0764, mean MSE 0.00131
+step 47000 (epoch 1): val-sub KL 0.0380, dens L2 0.0761, mean MSE 0.00137
+step 47500 (epoch 1): val-sub KL 0.0380, dens L2 0.0759, mean MSE 0.00133
+step 48000 (epoch 1): val-sub KL 0.0374, dens L2 0.0749, mean MSE 0.00131
+step 48500 (epoch 1): val-sub KL 0.0369, dens L2 0.0738, mean MSE 0.00126
+step 49000 (epoch 1): val-sub KL 0.0366, dens L2 0.0734, mean MSE 0.00126
+step 49500 (epoch 1): val-sub KL 0.0364, dens L2 0.0728, mean MSE 0.00126
+step 50000 (epoch 1): val-sub KL 0.0363, dens L2 0.0729, mean MSE 0.00132
+checkpoint step050000 (step 50000) at 9.99 h: full-val KL 0.0364 (best)
+step 50500 (epoch 1): val-sub KL 0.0363, dens L2 0.0735, mean MSE 0.00134
+step 51000 (epoch 1): val-sub KL 0.0356, dens L2 0.0711, mean MSE 0.00125
+step 51500 (epoch 1): val-sub KL 0.0366, dens L2 0.0741, mean MSE 0.00133
+step 52000 (epoch 1): val-sub KL 0.0358, dens L2 0.0718, mean MSE 0.00131
+step 52500 (epoch 1): val-sub KL 0.0367, dens L2 0.0736, mean MSE 0.00135
+step 53000 (epoch 1): val-sub KL 0.0355, dens L2 0.0708, mean MSE 0.00126
+step 53500 (epoch 1): val-sub KL 0.0354, dens L2 0.0713, mean MSE 0.00133
+step 54000 (epoch 1): val-sub KL 0.0352, dens L2 0.0705, mean MSE 0.00124
+step 54500 (epoch 1): val-sub KL 0.0347, dens L2 0.0695, mean MSE 0.00123
+step 55000 (epoch 1): val-sub KL 0.0348, dens L2 0.0697, mean MSE 0.00122
+checkpoint step055000 (step 55000) at 10.99 h: full-val KL 0.0355 (best)
+step 55500 (epoch 1): val-sub KL 0.0351, dens L2 0.0705, mean MSE 0.00126
+step 56000 (epoch 1): val-sub KL 0.0349, dens L2 0.0702, mean MSE 0.00122
+step 56500 (epoch 1): val-sub KL 0.0352, dens L2 0.0710, mean MSE 0.00121
+step 57000 (epoch 1): val-sub KL 0.0348, dens L2 0.0695, mean MSE 0.00120
+step 57500 (epoch 1): val-sub KL 0.0345, dens L2 0.0691, mean MSE 0.00122
+step 58000 (epoch 1): val-sub KL 0.0344, dens L2 0.0696, mean MSE 0.00122
+step 58500 (epoch 1): val-sub KL 0.0343, dens L2 0.0690, mean MSE 0.00114
+step 59000 (epoch 1): val-sub KL 0.0337, dens L2 0.0678, mean MSE 0.00118
+step 59500 (epoch 1): val-sub KL 0.0338, dens L2 0.0678, mean MSE 0.00117
+step 60000 (epoch 1): val-sub KL 0.0338, dens L2 0.0680, mean MSE 0.00128
+checkpoint step060000 (step 60000) at 11.99 h: full-val KL 0.0339 (best)
+step 60500 (epoch 1): val-sub KL 0.0342, dens L2 0.0692, mean MSE 0.00124
+step 61000 (epoch 1): val-sub KL 0.0331, dens L2 0.0661, mean MSE 0.00119
+step 61500 (epoch 1): val-sub KL 0.0328, dens L2 0.0654, mean MSE 0.00120
+step 62000 (epoch 1): val-sub KL 0.0332, dens L2 0.0663, mean MSE 0.00117
+step 62500 (epoch 1): val-sub KL 0.0327, dens L2 0.0658, mean MSE 0.00116
+step 63000 (epoch 1): val-sub KL 0.0326, dens L2 0.0654, mean MSE 0.00117
+step 63500 (epoch 1): val-sub KL 0.0324, dens L2 0.0645, mean MSE 0.00118
+step 64000 (epoch 1): val-sub KL 0.0322, dens L2 0.0643, mean MSE 0.00121
+step 64500 (epoch 1): val-sub KL 0.0318, dens L2 0.0632, mean MSE 0.00115
+step 65000 (epoch 1): val-sub KL 0.0311, dens L2 0.0621, mean MSE 0.00113
+checkpoint step065000 (step 65000) at 12.99 h: full-val KL 0.0317 (best)
+step 65500 (epoch 1): val-sub KL 0.0315, dens L2 0.0631, mean MSE 0.00112
+step 66000 (epoch 1): val-sub KL 0.0310, dens L2 0.0621, mean MSE 0.00110
+step 66500 (epoch 1): val-sub KL 0.0309, dens L2 0.0617, mean MSE 0.00115
+step 67000 (epoch 1): val-sub KL 0.0311, dens L2 0.0622, mean MSE 0.00110
+step 67500 (epoch 1): val-sub KL 0.0306, dens L2 0.0613, mean MSE 0.00114
+step 68000 (epoch 1): val-sub KL 0.0309, dens L2 0.0621, mean MSE 0.00108
+step 68500 (epoch 1): val-sub KL 0.0303, dens L2 0.0603, mean MSE 0.00110
+step 69000 (epoch 1): val-sub KL 0.0310, dens L2 0.0622, mean MSE 0.00112
+step 69500 (epoch 1): val-sub KL 0.0301, dens L2 0.0603, mean MSE 0.00112
+step 70000 (epoch 1): val-sub KL 0.0307, dens L2 0.0614, mean MSE 0.00112
+checkpoint step070000 (step 70000) at 13.98 h: full-val KL 0.0306 (best)
+step 70500 (epoch 1): val-sub KL 0.0301, dens L2 0.0604, mean MSE 0.00112
+step 71000 (epoch 1): val-sub KL 0.0296, dens L2 0.0592, mean MSE 0.00107
+step 71500 (epoch 1): val-sub KL 0.0297, dens L2 0.0590, mean MSE 0.00110
+step 72000 (epoch 1): val-sub KL 0.0296, dens L2 0.0594, mean MSE 0.00110
+step 72500 (epoch 1): val-sub KL 0.0299, dens L2 0.0602, mean MSE 0.00108
+step 73000 (epoch 1): val-sub KL 0.0294, dens L2 0.0591, mean MSE 0.00106
+step 73500 (epoch 1): val-sub KL 0.0293, dens L2 0.0589, mean MSE 0.00108
+step 74000 (epoch 1): val-sub KL 0.0298, dens L2 0.0599, mean MSE 0.00109
+step 74500 (epoch 1): val-sub KL 0.0293, dens L2 0.0589, mean MSE 0.00110
+step 75000 (epoch 1): val-sub KL 0.0290, dens L2 0.0582, mean MSE 0.00110
+checkpoint epoch01 (step 75000) at 14.98 h: full-val KL 0.0291 (best)
+epoch 1 done at 14.98 h

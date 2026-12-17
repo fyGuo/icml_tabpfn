@@ -1,0 +1,15 @@
+T=20000 tasks, n=2500, 64 queries/task, 1250 steps/epoch, 12500 steps in all
+step 20: 1.49 s/step -> 31 min/epoch, 5.2 h for 10 epochs (+ evaluation)
+step 100: 1.50 s/step -> 31 min/epoch, 5.2 h for 10 epochs (+ evaluation)
+step 250 (epoch 1): val-sub KL 0.1775, dens L2 0.3574, mean MSE 0.02204
+step 500 (epoch 1): val-sub KL 0.1775, dens L2 0.3580, mean MSE 0.02224
+step 750 (epoch 1): val-sub KL 0.1777, dens L2 0.3575, mean MSE 0.02206
+step 1000 (epoch 1): val-sub KL 0.1781, dens L2 0.3588, mean MSE 0.02202
+step 1250 (epoch 1): val-sub KL 0.1759, dens L2 0.3540, mean MSE 0.02212
+epoch 1 done at 0.55 h: full-val KL 0.1698 (best)
+step 1500 (epoch 2): val-sub KL 0.1786, dens L2 0.3594, mean MSE 0.02206
+step 1750 (epoch 2): val-sub KL 0.1742, dens L2 0.3506, mean MSE 0.02200
+step 2000 (epoch 2): val-sub KL 0.1720, dens L2 0.3462, mean MSE 0.02204
+step 2250 (epoch 2): val-sub KL 0.1721, dens L2 0.3464, mean MSE 0.02203
+step 2500 (epoch 2): val-sub KL 0.1721, dens L2 0.3465, mean MSE 0.02207
+epoch 2 done at 1.10 h: full-val KL 0.1642 (best)

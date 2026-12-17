@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,enumitem,hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\newtheorem{proposition}{Proposition}
+\input{prior_numbers}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Prior C: random conditional densities $f_0(y\mid s)$\\
+\large for pretraining the histogram transformer}
+\author{Fuyu + Claude}
+\date{14 December 2026; revised 16 December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status.} The prior is settled (Section~\ref{sec:open}) and implemented in
+PyTorch in \texttt{train\_tf/prior.py}.
+Nothing has been trained. All figures and numbers come from
+\texttt{train\_tf/make\_prior\_doc.py}.
+
+\noindent\textbf{Revision (16 December).} Step~1 is now a random \emph{wavelet} series with
+fixed coefficient sizes and random signs, following Liu, Mukherjee, Newey and Robins (2017).
+It replaces the random Fourier series of the first draft, whose smoothness was only nominal.
+Steps~2--4 are unchanged. The sampler is in PyTorch and draws a batch of tasks on the GPU, as
+pretraining will. We use $\beta\in\{1,2\}$ and the default levels $j_0,j_{\max}$ of
+Table~\ref{tab:par}. The sampler is ready for pretraining; all choices are settled
+(Section~\ref{sec:open}).
+
+\section{What the prior has to deliver}
+
+Pretraining needs a random \emph{task}, meaning a conditional density $f_0(y\mid s)$ of
+$Y\in[0,1]$ given $S=s\in[0,1]^d$, and then i.i.d.\ draws $(S_i,Y_i)$ from it. Our paper and
+the planned experiment require five things.
+\begin{enumerate}[label=R\arabic*.]
+\item \textbf{Condition 1:} $c_y\le f_0(y\mid s)\le C_y$ on $y\in[0,1]$, with known
+  constants. Additive Gaussian noise violates this.
+\item \textbf{Controlled smoothness in $s$} (H\"older-$\beta$), so that rates can be compared
+  with theory.
+\item \textbf{Smoothness in $y$.} Lemma~4 only uses $\beta_y=\min(\beta,1)$, so any smooth
+  density in $y$ is enough.
+\item \textbf{A shape that changes with $s$,} not only a location. If only the location
+  moves, learning the density is nearly the same as learning the mean, and the experiment
+  on the number of bins $K$ tests little.
+\item \textbf{Exact targets} ($f_0$, bin probabilities $p_{0,k}$, mean $\mu_0$) for
+  evaluation, and \textbf{cheap sampling} for pretraining batches.
+\end{enumerate}
+
+\section{Definition of prior C}
+
+Fix the dimension $d$, the smoothness $\beta$ and the tuning constants $J,\gamma,\rho,G$
+(Table~\ref{tab:par}). One task is generated as follows.
+
+\paragraph{Step 1: $J$ random H\"older-$\beta$ functions of $s$.} Draw independent
+$m_1,\dots,m_J:[0,1]^d\to\R$, each a random wavelet series of smoothness $\beta$, as in
+Liu, Mukherjee, Newey and Robins (2017, App.~E.1).
+
+\emph{Basis.} $\phi$ and $\psi$ are the Daubechies scaling function and wavelet with 6
+vanishing moments (db6, support $[0,11]$; tables from PyWavelets), periodised on $[0,1)$:
+$\psi_{j\ell}(x)=\sum_{n\in\mathbb Z}2^{j/2}\psi\bigl(2^j(x+n)-\ell\bigr)$ for
+$\ell=0,\dots,2^j-1$, and likewise $\phi_{j\ell}$. In $d$ dimensions take tensor products:
+for a type $e\in\{0,1\}^d$ and $\ell\in\{0,\dots,2^j-1\}^d$,
+$\psi^e_{j\ell}(s)=\prod_{i=1}^d\psi^{e_i}_{j\ell_i}(s_i)$, with $\psi^0=\phi$ and
+$\psi^1=\psi$. These functions are orthonormal on $[0,1]^d$.
+
+\emph{Random series.} With independent random signs $\varepsilon=\pm1$, each with
+probability $1/2$,
+\[
+\tilde m(s)=\sum_{\ell}2^{-j_0(\beta+d/2)}\,\varepsilon_{\ell}\,\psi^{0}_{j_0\ell}(s)
++\sum_{j=j_0}^{j_{\max}}\ \sum_{e\ne0}\ \sum_{\ell}2^{-j(\beta+d/2)}\,\varepsilon_{je\ell}\,\psi^{e}_{j\ell}(s),
+\qquad
+m=\frac{\tilde m-\bar m}{\sigma},
+\]
+where $\bar m=\int\tilde m$ and $\sigma^2=\int(\tilde m-\bar m)^2$ over $[0,1]^d$.
+\begin{itemize}[nosep]
+\item \textbf{Size of each level.} A level-$j$ wavelet has width $2^{-j}$ and height
+  $2^{jd/2}$ (unit $L_2$ norm). Times its coefficient $2^{-j(\beta+d/2)}$, its height is
+  $2^{-j\beta}=(\text{width})^\beta$. That is the largest bump a H\"older-$\beta$ function
+  may have at that scale. The $d/2$ only undoes the $L_2$ normalisation. McGrath and
+  Mukherjee (2022) do the same with unit-height tent functions and coefficients $2^{-js}$.
+\item \textbf{Controlled.} Every coefficient at level $j$ has size exactly
+  $2^{-j(\beta+d/2)}$; only the signs are random. So the Besov norm
+  $\|\tilde m\|_{B^\beta_{\infty\infty}}=\sup_j2^{j(\beta+d/2)}\max|\text{coefficient}|$
+  equals $1$ for every draw. No draw is smoother or rougher than another, and every draw sits
+  at the edge of the ball, the hardest case for estimation. For non-integer $\beta$ below the
+  regularity of db6 ($\approx2.19$; Daubechies, 1992, ch.~7), $B^\beta_{\infty\infty}$ is the
+  H\"older space $C^\beta$ with an equivalent norm (Gin\'e and Nickl, 2016, ch.~4). For integer
+  $\beta$ it is the slightly larger H\"older--Zygmund class, with the same minimax rate
+  $n^{-2\beta/(2\beta+d)}$. Our values $\beta\in\{1,2\}$ are of this kind.
+\item \textbf{Exact normalisation.} The basis is orthonormal, $\int\psi_{j\ell}=0$ and
+  $\int\phi_{j_0\ell}=2^{-j_0d/2}$. So $\bar m=2^{-j_0(\beta+d)}\sum_\ell\varepsilon_\ell$
+  (the $\psi^0$ terms only) and $\sigma^2=\sum(\text{coefficients})^2-\bar m^2$, computed from
+  the signs without integration. Each $m_j$ has mean $0$ and $\int m_j^2=1$ exactly.
+\item \textbf{Levels.} The coarse layer (all terms at level $j_0$) has $2^{(j_0+1)d}$ random
+  signs: 8 for $d=1$ ($j_0=2$) and 16 for $d=2$ ($j_0=1$). It sets the large-scale shape and
+  carries most of the variance (86\% at $\beta=1$ and 97\% at $\beta=2$, $d=1$). Starting
+  at $j=0$ instead would make the large-scale shape $\pm\psi_{00}$ in every task, because
+  level~0 has a single coefficient. The price: with $j_0=2$ the broadest features have
+  width about $1/4$, so every task wiggles on that scale (Figure~\ref{fig:step1}); $j_0=1$
+  would allow broader features but has only 4 coarse signs. We keep $j_0=2$ (decided 16
+  December). The finest level has $2^{j_{\max}d}=4096$ cells, far
+  finer than the $n\le400$ points of a pretraining sequence.
+\item $m_j$ is periodic in $s$, as the Fourier series of the first draft was.
+\end{itemize}
+Figure~\ref{fig:step1} shows $m_1$ for three tasks.
+
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{figs/step1.pdf}
+\caption{Step~1 for three tasks ($d=1$): $m_1(s)$ at $\beta=1$ (light) and $\beta=2$
+(dark), drawn with the same random signs. The large-scale shape comes from the 8 coarse
+signs and is the same at both $\beta$. $\beta$ sets how much fine-scale detail is added.}
+\label{fig:step1}
+\end{figure}
+
+\paragraph{Step 2: coefficient functions.}
+$c_j(s)=\alpha_j\,m_j(s)$, where
+$\alpha_j=\rho\,j^{-\gamma}\big/\bigl(\sum_{l=1}^J l^{-2\gamma}\bigr)^{1/2}$.
+
+\paragraph{Step 3: log-density.} With the cosine basis $\phi_j(y)=\sqrt2\cos(\pi j y)$, which
+is orthonormal on $[0,1]$ and orthogonal to constants, set
+\[
+r(s,y)=\sum_{j=1}^J c_j(s)\,\phi_j(y),\qquad g(s,y)=G\tanh\{r(s,y)/G\}.
+\]
+
+\paragraph{Step 4: conditional density.}
+\[
+\boxed{\;f_0(y\mid s)=\frac{\exp\{g(s,y)\}}{Z(s)},\qquad Z(s)=\int_0^1\exp\{g(s,t)\}\,dt,\qquad y\in[0,1].\;}
+\]
+The design is $S\sim U[0,1]^d$. This is a truncated version of the logistic Gaussian
+process prior for densities (Lenk, 1988; Tokdar, 2007): a random function is
+exponentiated and normalised.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+symbol & role & value\\
+\midrule
+$d$ & dimension of $s$ & 1, 2 to start\\
+$\beta$ & smoothness in $s$ (level-$j$ detail has height $2^{-j\beta}$) & 1, 2 (one per pretraining run)\\
+--- & wavelet & db6\\
+$j_0$ & coarsest level & 2, 1, 0, 0 for $d=1,2,3,4$\\
+$j_{\max}$ & finest level ($2^{j_{\max}d}=4096$ cells) & 12, 6, 4, 3 for $d=1,2,3,4$\\
+$J$ & number of cosine terms in $y$ & 8\\
+$\gamma$ & decay of the $y$-terms: how complex the shape can be & 1.5\\
+$\rho$ & overall departure from the uniform density & 0.8\\
+$G$ & hard bound on the log-density $|g|$ & 1.5\\
+\bottomrule
+\end{tabular}
+\caption{Parameters of prior C.}\label{tab:par}
+\end{table}
+
+\paragraph{What $\rho$ means.} By orthonormality of the $\phi_j$ and $\int m_j^2=1$,
+$\iint r(s,y)^2\,ds\,dy=\sum_j\alpha_j^2=\rho^2$. So $\rho$ is the root mean square of the
+log-density before the $\tanh$ bound, and $\rho=0$ gives $f_0\equiv1$.
+
+\paragraph{What the terms do.} $\phi_1(y)=\sqrt2\cos(\pi y)$ is monotone, so $c_1(s)$ mainly
+moves mass between low and high $y$, which moves the \emph{mean}. $\phi_2$ moves mass
+between the middle and the ends, which changes the \emph{spread}. Terms $j\ge3$ add
+skewness and extra modes. Every $c_j$ varies with $s$ at smoothness $\beta$, so mean,
+spread and number of modes all change with $s$ (R4).
+
+\section{Properties}
+
+\begin{proposition}[Condition 1 holds by construction]
+For every task and every $(s,y)$, \ $e^{-2G}<f_0(y\mid s)<e^{2G}$.
+\end{proposition}
+\begin{proof}
+$|g|<G$, so $e^{-G}<\exp(g)<e^{G}$. Integrating over $y\in[0,1]$ gives
+$e^{-G}<Z(s)<e^{G}$, and the ratio lies in $(e^{-2G},e^{2G})$.
+\end{proof}
+
+With $G=1.5$ the guaranteed bounds are $c_y=e^{-3}\approx0.050$ and $C_y=e^{3}\approx20.1$.
+Over 100 tasks with $d=1$, the observed range is much narrower: $[\fminOne,\fmaxOne]$ for
+$\beta=1$ and $[\fminTwo,\fmaxTwo]$ for $\beta=2$. At $\rho=0.8$ the $\tanh$ is a safeguard
+that rarely binds.
+
+\paragraph{Smoothness.} $r(s,y)$ is a finite sum of (H\"older-$\beta$ in $s$) $\times$
+($C^\infty$ in $y$). $\tanh$, $\exp$ and division by $Z(s)\ge e^{-G}$ are smooth maps, and
+they preserve both.
+\begin{itemize}[nosep]
+\item In $s$, $f_0(y\mid\cdot)$ is H\"older-$\beta$ (for integer $\beta$,
+  H\"older--Zygmund), uniformly in $y$, with a constant that depends only on
+  $\beta,\rho,G,J$ and the wavelet.
+\item In $y$, $f_0$ is $C^\infty$. Lemma~4 therefore gives
+  $\int(f_{0,K}-f_0)^2\,dy\le C\,K^{-2}$, the case $\beta_y=1$.
+\end{itemize}
+
+\paragraph{Check of the smoothness ($d=1$, 10 tasks per $\beta$).} For a
+H\"older--Zygmund-$\beta$ function with $\beta<2$, the largest second difference
+$\sup_s|m(s+h)-2m(s)+m(s-h)|$ scales like $h^\beta$. Its fitted exponent over
+$h=2^{-3},\dots,2^{-9}$, with the default levels, is $\slopeHalf$, $\slopeOne$,
+$\slopeOneHalf$ and $\slopeTwo$ for $\beta=0.5$, 1, 1.5 and 2. With a deeper series
+($j_{\max}=17$, $h=2^{-6},\dots,2^{-12}$) it is $\deepHalf$, $\deepOne$, $\deepOneHalf$
+and $\deepTwo$. So the exponent tends to $\beta$ at fine scales. Over the scales a sample
+sees, it is somewhat below $\beta$ when $\beta\ge1.5$.
+
+\paragraph{Symmetry.} Replacing $y$ by $1-y$ flips the sign of $\phi_j$ for odd $j$. The
+coefficient distribution is symmetric, so the prior is invariant under $y\mapsto1-y$, and
+the prior mean of $\mu_0(s)$ is $1/2$ (observed: $0.50$).
+
+\paragraph{How much the shape varies (100 tasks, $d=1$).} Over $s\in[0,1]$, the typical
+(median) range of the conditional mean $\mu_0(s)$ is $\mrangeOne$ ($\beta=1$) and
+$\mrangeTwo$ ($\beta=2$). The typical range of the conditional SD is $\sdrangeOne$ and
+$\sdrangeTwo$. A share of $\bimodalOne\%$ ($\beta=1$) and $\bimodalTwo\%$ ($\beta=2$) of
+the conditional densities have at least two modes, counting only peaks with prominence at
+least 10\% of the maximum.
+
+\section{Targets for evaluation}
+
+For a test query $s$, $f_0(\cdot\mid s)$ is evaluated on a grid of 6401 points in $[0,1]$
+and integrated by the trapezoid rule. The quadrature error is negligible next to Monte
+Carlo error. The grid has 6400 intervals, so $K$ can be any divisor of 6400: 2, 4, 5, 8, 10,
+16, 20, 25, 32, 50, 64, 100, and so on.
+\begin{align*}
+\text{bin probabilities:}\quad & p_{0,k}(s)=\int_{I_k}f_0(y\mid s)\,dy,\qquad I_k=[(k-1)/K,\,k/K),\\
+\text{binned density:}\quad & f_{0,K}(y\mid s)=K\textstyle\sum_k p_{0,k}(s)\,\mathbf 1\{y\in I_k\},\\
+\text{conditional mean:}\quad & \mu_0(s)=\textstyle\int_0^1 y\,f_0(y\mid s)\,dy,\\
+\text{density error of } q:\quad & \textstyle\int_0^1(f_{q,K}-f_0)^2\,dy=K\|q-p_0(s)\|_2^2+\int_0^1(f_{0,K}-f_0)^2\,dy\quad\text{(Lemma 3)}.
+\end{align*}
+Both terms of the density error, and the mean error $|\hat\mu(s)-\mu_0(s)|^2$, are
+therefore exact for every test query.
+
+\section{Sampling}
+
+\paragraph{Rejection from the uniform.} To draw $Y\mid S=s$, propose $y\sim U[0,1]$ and
+accept with probability $\exp\{g(s,y)-G\}\le1$. Repeat until a proposal is accepted.
+\begin{itemize}[nosep]
+\item The accepted $y$ has density proportional to $\exp\{g(s,y)\}$, which is
+  $f_0(y\mid s)$. The normalising constant $Z(s)$ is never needed.
+\item The acceptance probability is $\int_0^1\exp\{g(s,y)-G\}\,dy=Z(s)e^{-G}\ge e^{-2G}$.
+  Observed average: $\accOne$ ($\beta=1$) and $\accTwo$ ($\beta=2$), so about four
+  proposals per draw.
+\item It runs vectorised over all rows at once.
+\end{itemize}
+
+\paragraph{One pretraining sequence.} Draw a new task (new signs $\varepsilon$), then
+$S_1,\dots,S_{n+1}\overset{\text{iid}}{\sim}U[0,1]^d$ and $Y_i\mid S_i$ by rejection. The
+first $n$ pairs form the context, and the bin of $Y_{n+1}$ enters the cross-entropy loss.
+
+\paragraph{Speed.} \texttt{PriorC(d, beta).draw(T)} draws $T$ new tasks at once, and
+\texttt{.sample(n)} draws $n$ rows from each. One pretraining batch as in Ching et al.\ (40
+tasks $\times$ 6400 rows, i.e.\ 640 sequences of 400) takes $\timeOne$, $\timeTwo$,
+$\timeThree$ and $\timeFour$\,s for $d=1,2,3,4$, in float32 on \timedev. At coarse levels
+(at most 64 shifts per coordinate) a level is one chain of batched matrix products: each axis
+runs over the $\phi$ and $\psi$ shifts together. At finer levels only the 11 active shifts
+per coordinate are gathered. The rejection step computes $c_j(s)$ once per row. Float32 on
+the GPU agrees with the float64 CPU version (used for all targets) to within $4\times10^{-6}$
+in $c_j$.
+
+\paragraph{Check.} At one random $s$ in each of four tasks
+($(d,\beta)=(1,1),(1,2),(2,1),(2,2)$), 4{,}000{,}000 draws were binned into $K=16$ bins and
+compared with the exact $p_{0,k}(s)$. The largest $|z|$ over the 64 bins is $\zmax$; per
+task, $\sum_kz_k^2$ lies between $\chimin$ and $\chimax$ (about $\chi^2_{15}$, mean 15). The
+largest $|z|$ for the mean against $\mu_0(s)$ is $\muz$. The sampler agrees with $f_0$.
+
+\clearpage
+\section{What the tasks look like}
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=\textwidth]{figs/heatmaps.pdf}
+\caption{Six tasks with $d=1$: $f_0(y\mid s)$ as a heat map, darker meaning more density.
+The orange line is the conditional mean $\mu_0(s)$. Each column uses the same random
+signs, so the $\beta=1$ and $\beta=2$ panels are the same task at two smoothness levels:
+the $\beta=1$ version has more fine-scale detail in $s$ (height $2^{-j}$ rather than
+$2^{-2j}$ at level $j$).}
+\label{fig:heat}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=\textwidth]{figs/slices.pdf}
+\caption{Vertical slices of the three $\beta=1$ tasks in Figure~\ref{fig:heat}:
+$f_0(\cdot\mid s)$ at five values of $s$. Location, spread, skewness and the number of
+modes all change with $s$.}
+\label{fig:slices}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=\textwidth]{figs/sample_bins.pdf}
+\caption{Left: one task ($\beta=1$) with $n=300$ draws of $(S,Y)$; the context the
+transformer would see. Right: at $s=0.5$ (dashed line on the left), the true density and
+its binned versions $f_{0,K}$ for $K=8$ and $K=32$. Small $K$ is coarse (approximation
+error of order $K^{-2}$). Large $K$ is fine, but each bin probability must then be learned
+from fewer points, which is the trade-off in Theorem~2.}
+\label{fig:sample}
+\end{figure}
+
+\section{Control prior A (location only)}
+
+For contrast,
+$f(y\mid s)=(1-\lambda)+\lambda\,\mathrm{TN}\bigl(y;\,m(s),\tau^2,[0,1]\bigr)$, with $m(s)$ a
+random function as in Step~1 mapped into $[0.2,0.8]$ and, for example, $\lambda=0.7$ and
+$\tau=0.1$. This also satisfies Condition 1 ($f\ge1-\lambda$). Only the location moves with
+$s$ (Figure~\ref{fig:A}), so learning the density is close to learning the mean. If the
+mean keeps the usual rate while the density does not (Point~4 of the plan), the gap should
+be smallest under prior A and largest under prior C.
+
+\begin{figure}[h]
+\centering\includegraphics[width=0.45\textwidth]{figs/prior_A.pdf}
+\caption{Prior A at five values of $s$: a bump of fixed shape on a uniform floor.}
+\label{fig:A}
+\end{figure}
+
+\section{Decisions}\label{sec:open}
+All design choices are settled (16 December 2026).
+\begin{enumerate}[nosep]
+\item $J=8$, $\gamma=1.5$, $\rho=0.8$, $G=1.5$, as proposed.
+\item $\beta\in\{1,2\}$ is fixed within a pretraining run, as in Ching et al.\ and in our
+  theorem. A model is pretrained for one $\beta$; it is not drawn per task.
+\item $\rho$ and $\gamma$ are fixed, not drawn per task.
+\item The design density is uniform on $[0,1]^d$. Condition 1 only needs it bounded above
+  and below, which it is.
+\item Wavelet db6 with the default levels $j_0$ and $j_{\max}$ of Table~\ref{tab:par}.
+\end{enumerate}
+
+\section*{References}
+\begin{itemize}[nosep,leftmargin=*]
+\small
+\item Daubechies, I. (1992). \emph{Ten Lectures on Wavelets}. SIAM.
+\item Gin\'e, E.\ and Nickl, R. (2016). \emph{Mathematical Foundations of
+  Infinite-Dimensional Statistical Models}. Cambridge University Press.
+\item Lenk, P. J. (1988). The logistic normal distribution for Bayesian, nonparametric,
+  predictive densities. \emph{JASA} 83, 509--516.
+\item Liu, L., Mukherjee, R., Newey, W. K.\ and Robins, J. M. (2017). Semiparametric
+  efficient empirical higher order influence function estimators. arXiv:1705.07577
+  (copy in \texttt{refs/}).
+\item McGrath, S.\ and Mukherjee, R. (2022). Nuisance function tuning and sample splitting
+  for optimally estimating a doubly robust functional. arXiv:2212.14857 (copy in
+  \texttt{refs/}).
+\item Tokdar, S. T. (2007). Towards a faster implementation of density estimation with
+  logistic Gaussian process priors. \emph{J.\ Comput.\ Graph.\ Statist.} 16, 633--655.
+\end{itemize}
+
+\end{document}

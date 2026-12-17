@@ -1,0 +1,1 @@
+n=10000 f0 #5: LP done (377 s); CV h median 0.075, range 0.075-0.075
